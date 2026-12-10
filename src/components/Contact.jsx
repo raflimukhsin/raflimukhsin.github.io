@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import EmailAction from './EmailAction.jsx'
+import GoldSculpture from './GoldSculpture.jsx'
 import Scribble from './Scribble.jsx'
 import { useInView } from '../hooks/useInView.js'
 import { isFilled } from '../lib/placeholder.js'
@@ -46,7 +47,7 @@ function CopyEmail({ email }) {
   )
 }
 
-export default function Contact({ profile }) {
+export default function Contact({ profile, paused, reducedMotion }) {
   const ref = useInView()
   const socials = profile.socials.filter((s) => isFilled(s.url))
   const tel = isFilled(profile.phone) ? profile.phone.replace(/[^\d+]/g, '') : ''
@@ -57,6 +58,15 @@ export default function Contact({ profile }) {
       aria-labelledby="contact-title"
       className="relative px-4 pt-20 pb-14 sm:px-8 md:pt-28 lg:px-12"
     >
+      {/* Fills the gap under the stacked profile card on phones and tablets; on wide screens the
+          About star already sits beside the text, so one is enough. */}
+      <GoldSculpture
+        shape="star"
+        paused={paused}
+        reducedMotion={reducedMotion}
+        drift={20}
+        className="absolute -top-4 right-[20%] h-24 w-24 sm:h-28 sm:w-28 lg:hidden"
+      />
       <div ref={ref} className="relative mx-auto max-w-[1280px]">
         <div className="mb-6 flex items-center gap-4 text-sm text-ash">
           <span className="text-gold tabular-nums">03</span>

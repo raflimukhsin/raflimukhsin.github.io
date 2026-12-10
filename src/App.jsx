@@ -75,7 +75,7 @@ export default function App() {
           <CtaBand email={profile.email} paused={paused} reducedMotion={reducedMotion} />
           <SkillBand skills={profile.skills} paused={paused} />
           <About profile={profile} paused={paused} reducedMotion={reducedMotion} />
-          <Contact profile={profile} />
+          <Contact profile={profile} paused={paused} reducedMotion={reducedMotion} />
         </main>
         <Footer name={profile.name} />
       </div>
