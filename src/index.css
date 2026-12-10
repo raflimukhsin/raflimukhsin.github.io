@@ -1,0 +1,422 @@
+@import "tailwindcss";
+
+/*
+  Palette: obsidian (surface), bone (text), gold (the one light source).
+  Gold is the only accent: it marks what is lit, i.e. what deserves attention.
+*/
+@theme {
+  --color-obsidian: #07070a;
+  --color-onyx: #0e0e12;
+  --color-graphite: #1b1b21;
+  --color-bone: #ece7dd;
+  --color-ash: #9a958c;
+  --color-dim: #7d7972;
+  --color-gold: #e7b865;
+  --color-gold-deep: #b8873a;
+
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+
+  --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Archivo's width axis: the expanded cut is the "engineered" half of the type voice. */
+@utility wide {
+  font-stretch: 125%;
+}
+
+@utility narrow {
+  font-stretch: 80%;
+}
+
+@layer base {
+  html {
+    background: var(--color-obsidian);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-obsidian);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-obsidian);
+  }
+
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+}
+
+/* ---------- Hero name: letters rise out of the dark once the intro clears ---------- */
+.char {
+  display: inline-block;
+  transform: translateY(105%);
+  opacity: 0;
+  filter: blur(14px);
+  will-change: transform, filter, opacity;
+}
+
+.is-started .char {
+  animation: char-in 1.3s var(--ease-lux) forwards;
+  animation-delay: calc(var(--i) * 42ms + 150ms);
+}
+
+@keyframes char-in {
+  to {
+    transform: none;
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+.fade-late {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 1s var(--ease-lux),
+    transform 1s var(--ease-lux);
+  transition-delay: var(--d, 0ms);
+}
+
+.is-started .fade-late {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Scroll reveals: headings lift out of a mask, hairlines draw in ---------- */
+.reveal-mask {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(35%);
+  transition:
+    clip-path 1.2s var(--ease-lux),
+    transform 1.2s var(--ease-lux);
+}
+
+[data-inview="true"] .reveal-mask {
+  clip-path: inset(-10% -5% -20% -5%);
+  transform: none;
+}
+
+.hairline {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.6s var(--ease-lux);
+}
+
+[data-inview="true"] .hairline {
+  transform: scaleX(1);
+}
+
+.stagger > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.9s var(--ease-lux),
+    transform 0.9s var(--ease-lux);
+  transition-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+
+[data-inview="true"].stagger > *,
+[data-inview="true"] .stagger > * {
+  opacity: 1;
+  transform: none;
+}
+
+.skill-band {
+  animation: band 60s linear infinite;
+}
+
+@keyframes band {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.skill-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-gold);
+}
+
+.scribble path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.4s var(--ease-lux) 0.6s;
+}
+
+[data-inview="true"] .scribble path {
+  stroke-dashoffset: 0;
+}
+
+/* ---------- Light sweep across gold text on hover ---------- */
+.sweep {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-bone) 0%,
+    var(--color-bone) 40%,
+    var(--color-gold) 50%,
+    var(--color-bone) 60%,
+    var(--color-bone) 100%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 1.1s var(--ease-lux);
+}
+
+.group:hover .sweep,
+.group:focus-visible .sweep {
+  background-position: 0% 0;
+}
+
+/* ---------- Collector cards ----------
+   The face lifts away from a gold ghost outline on hover or focus, so depth reads on a flat
+   black page, and a single band of light sweeps across the surface. Nothing tracks the pointer. */
+.tilt {
+  perspective: 1100px;
+}
+
+.tilt-face {
+  transform: translate3d(0, 0, 0);
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--ease-lux);
+}
+
+.tilt-ghost {
+  transform: translate3d(10px, 10px, 0);
+  transition:
+    transform 0.6s var(--ease-lux),
+    border-color 0.4s ease;
+}
+
+.tilt-sheen {
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    rgba(231, 184, 101, 0.14) 45%,
+    rgba(255, 244, 225, 0.16) 50%,
+    rgba(231, 184, 101, 0.1) 55%,
+    transparent 65%
+  );
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+  transition: background-position 0s;
+}
+
+.tilt:hover .tilt-face,
+.tilt:focus-within .tilt-face {
+  transform: translate3d(-6px, -6px, 0);
+}
+
+.tilt:hover .tilt-ghost,
+.tilt:focus-within .tilt-ghost {
+  border-color: rgba(231, 184, 101, 0.9);
+  transform: translate3d(12px, 12px, 0);
+}
+
+.tilt:hover .tilt-sheen,
+.tilt:focus-within .tilt-sheen {
+  background-position: -20% 0;
+  transition: background-position 1.1s var(--ease-lux);
+}
+
+/* Flip card (profile): front is identity, back is skills. */
+.flip-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--ease-lux);
+}
+
+.is-flipped .flip-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-side {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+/* ---------- Project dialog ---------- */
+dialog.project-dialog[open] {
+  animation: dialog-in 0.6s var(--ease-lux);
+}
+
+dialog.project-dialog[open]::backdrop {
+  animation: backdrop-in 0.4s ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Intro: a welcome, then the curtain parts along a gold seam ---------- */
+.intro {
+  transition: visibility 0s linear 1.5s;
+}
+
+.intro.is-done {
+  visibility: hidden;
+}
+
+.intro-half {
+  transition: transform 1.15s var(--ease-lux) 0.35s;
+}
+
+.intro.is-done .intro-top {
+  transform: translateY(-100%);
+}
+
+.intro.is-done .intro-bottom {
+  transform: translateY(100%);
+}
+
+.intro-seam {
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+.intro.is-done .intro-seam {
+  animation: seam 1.1s var(--ease-lux) forwards;
+}
+
+@keyframes seam {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  45% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.intro-content {
+  transition:
+    opacity 0.45s ease,
+    filter 0.45s ease,
+    transform 0.6s var(--ease-lux);
+}
+
+.intro.is-done .intro-content {
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(0.97);
+}
+
+/* Each line surfaces from a soft blur, one after another. */
+.intro-line {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(14px);
+  animation: intro-line 1.1s var(--ease-lux) forwards;
+  animation-delay: calc(0.25s + var(--i) * 0.16s);
+}
+
+@keyframes intro-line {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+.intro-mark circle:first-child,
+.intro-mark ellipse {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.4s var(--ease-lux) 0.1s forwards;
+}
+
+.intro-mark ellipse {
+  animation-delay: 0.35s;
+}
+
+.intro-moon {
+  opacity: 0;
+  animation: intro-line 0.8s ease 0.9s forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.intro-bar {
+  transform: scaleX(0);
+  animation: load-bar 2.2s var(--ease-lux) 0.6s forwards;
+}
+
+.intro.is-done .intro-bar {
+  transform: scaleX(1);
+}
+
+@keyframes load-bar {
+  to {
+    transform: scaleX(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
