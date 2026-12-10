@@ -64,10 +64,17 @@ const VEINS = [
   },
 ]
 
-function buildParticles(count) {
+// `count` particles make the stone; `ambient` more drift across the whole hero in screen space.
+function buildParticles(count, ambient) {
   const rand = mulberry32(7)
-  const pos = new Float32Array(count * 3)
-  const seed = new Float32Array(count * 4)
+  const total = count + ambient
+  const pos = new Float32Array(total * 3)
+  const seed = new Float32Array(total * 4)
+  for (let i = count; i < total; i++) {
+    // Faint motes rising slowly through the empty parts of the hero; a few are soft bokeh.
+    pos.set([rand() * 2 - 1, rand() * 2 - 1, 0], i * 3)
+    seed.set([rand(), rand(), 3, rand() < 0.05 ? 4 + rand() * 4 : 1.6 + rand() * 1.6], i * 4)
+  }
   for (let i = 0; i < count; i++) {
     const r0 = rand()
     let p, group, size
@@ -212,8 +219,9 @@ export default function ObsidianScene({ started, reducedMotion, paused = false, 
     }
 
     const coarse = window.matchMedia('(pointer: coarse)').matches
-    const count = coarse ? 22000 : 48000
-    const { pos, seed } = buildParticles(count)
+    const ambient = coarse ? 500 : 1200
+    const count = (coarse ? 22000 : 48000) + ambient
+    const { pos, seed } = buildParticles(count - ambient, ambient)
 
     gl.useProgram(program)
     const posBuf = gl.createBuffer()

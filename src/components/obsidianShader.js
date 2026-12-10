@@ -6,7 +6,7 @@ export const VERTEX = /* glsl */ `
 precision highp float;
 
 attribute vec3 aPos;
-attribute vec4 aSeed; // x,y: random, z: group (0 surface, 1 vein, 2 halo), w: size
+attribute vec4 aSeed; // x,y: random, z: group (0 surface, 1 vein, 2 halo, 3 ambient), w: size
 
 uniform float uTime;
 uniform float uReveal;
@@ -28,6 +28,21 @@ void main() {
   vec3 p = aPos;
   float g = aSeed.z;
   float t = uTime;
+
+  if (g > 2.5) {
+    // Ambient dust lives in screen space: it rises slowly, sways, wraps around, and twinkles.
+    vec2 q = p.xy;
+    q.y = mod(q.y + 1.0 + t * (0.006 + aSeed.y * 0.012), 2.0) - 1.0;
+    q.x += 0.02 * sin(t * 0.1 + aSeed.x * 30.0);
+    vec2 sp = q * vec2(uAspect, 1.0);
+    vec2 dm = sp - uMouse * vec2(uAspect, 1.0);
+    sp += normalize(dm + 0.0001) * 0.06 * exp(-dot(dm, dm) * 22.0);
+    gl_Position = vec4(sp.x / uAspect, sp.y, 0.0, 1.0);
+    gl_PointSize = aSeed.w * uDpr;
+    vColor = mix(vec3(1.0, 0.72, 0.36), vec3(1.0, 0.93, 0.8), aSeed.x);
+    vAlpha = (0.35 + 0.5 * aSeed.y) * (0.55 + 0.45 * sin(t * 0.8 + aSeed.x * 50.0)) * uReveal;
+    return;
+  }
   vec3 nrm = normalize(p / (RADII * RADII));
 
   if (g < 1.5) {
