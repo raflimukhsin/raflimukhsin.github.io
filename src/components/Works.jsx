@@ -171,7 +171,7 @@ function ProjectCard({
               {project.stack.join(" · ")}
             </span>
             <span className="block text-[1.3rem] leading-[1.15] font-semibold tracking-[-0.015em] text-balance text-bone md:text-[1.4rem]">
-              {project.title}
+              {isFilled(project.shortTitle) ? project.shortTitle : project.title}
             </span>
             {meta.length > 0 && (
               <span className="block text-sm text-ash">{meta.join(" · ")}</span>
@@ -234,7 +234,7 @@ export default function Works({ projects, ownerName = "", paused, reducedMotion 
         shape="ring"
         paused={paused}
         reducedMotion={reducedMotion}
-        className="absolute top-14 right-[16%] hidden h-44 w-44 md:block lg:h-52 lg:w-52"
+        className="absolute top-2 right-[26%] h-24 w-24 sm:right-[20%] sm:h-28 sm:w-28 md:top-14 md:right-[16%] md:h-44 md:w-44 lg:h-52 lg:w-52"
       />
       <div className="relative mx-auto max-w-[1280px]">
         <SectionHead

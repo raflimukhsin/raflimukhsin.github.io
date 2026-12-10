@@ -79,9 +79,14 @@ export default function About({ profile, paused, reducedMotion }) {
           <div className="lg:col-span-7">
             <LitParagraph text={profile.about} />
             {/* In the text column's own flow, so it can never sit on the card or its button.
-                Only shown when the columns are side by side. */}
-            <div className="mt-14 hidden justify-center lg:flex">
-              <GoldSculpture shape="star" paused={paused} reducedMotion={reducedMotion} className="relative h-52 w-52" />
+                On phones the columns stack, so it lands between the paragraph and the card. */}
+            <div className="mt-10 flex justify-center lg:mt-14">
+              <GoldSculpture
+                shape="star"
+                paused={paused}
+                reducedMotion={reducedMotion}
+                className="relative h-32 w-32 lg:h-52 lg:w-52"
+              />
             </div>
           </div>
           <div className="lg:sticky lg:top-28 lg:col-span-4 lg:col-start-9">

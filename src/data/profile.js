@@ -31,7 +31,18 @@ export const profile = {
     'I am an Information Systems undergraduate with a strong focus on front-end development and user interface design. I enjoy bridging the gap between clean visual aesthetics and structured, maintainable code. My workflow revolves around semantic HTML, Tailwind CSS, and JavaScript, paired with Laravel on the back end to deliver complete, end-to-end web solutions. Driven by curiosity and attention to detail, I keep refining my craft to build fast, accessible, and intuitive digital experiences.',
   email: '2500016056@webmail.uad.ac.id',
   phone: '+62 823-9843-0643',
-  skills: ['HTML5', 'CSS3', 'JavaScript', 'Tailwind CSS', 'Python', 'Laravel', 'Git & GitHub', 'MySQL'],
+  skills: [
+    'HTML5',
+    'CSS3',
+    'JavaScript',
+    'React',
+    'Tailwind CSS',
+    'Python',
+    'Laravel',
+    'Inertia.js',
+    'Git & GitHub',
+    'MySQL',
+  ],
   socials: [
     { label: 'GitHub', url: 'https://github.com/2500016056-web' },
     { label: 'Instagram', url: 'https://instagram.com/raflimukhsinn' },
@@ -43,6 +54,8 @@ export const profile = {
 
 /*
   image: path or URL of the project screenshot. Leave '' to use the built-in light cover.
+  shortTitle: optional, shown on the deck card when `title` is too long to fit; the dialog
+  always shows the full `title`.
   fallbackImage: optional, shown if `image` fails to load.
   year / role: optional, leave '' to hide.
   url: live demo or repository link. Leave '' if there is none yet.
@@ -72,12 +85,13 @@ export const projects = [
   },
   {
     id: 'hris-recruitment',
-    title: 'HRIS Recruitment & Concurrency',
-    year: '',
-    role: '',
+    title: 'BoundTech HRIS: Recruitment & Concurrency Control',
+    shortTitle: 'BoundTech HRIS',
+    year: '2026',
+    role: 'Team lead · Fullstack',
     summary:
-      'An HRIS recruitment system built with Laravel and MySQL, with simulated tests of concurrency control and database locking when applicants compete for limited job openings.',
-    stack: ['Laravel', 'MySQL'],
+      'A recruitment HRIS built with Laravel, Inertia.js, React, and MySQL, featuring a 20-seat registration flash sale that runs Two-Phase Locking and Optimistic Concurrency Control side by side. A live monitoring dashboard shows data-integrity checks, per-protocol metrics, and a transaction timeline.',
+    stack: ['Laravel', 'Inertia.js', 'React', 'MySQL'],
     image: '/projects/rekrutmen.png',
     fallbackImage: `${OLD_SITE}/hris.png`,
     url: 'https://github.com/2500016056-web/SBD_A_BoundTech_HRIS',

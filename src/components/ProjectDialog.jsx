@@ -22,7 +22,7 @@ export default function ProjectDialog({ project, index, onClose }) {
         if (e.target === ref.current) onClose()
       }}
       aria-labelledby="dialog-title"
-      className="project-dialog m-auto max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-[1.25rem] border border-white/10 bg-onyx p-0 text-bone backdrop:bg-obsidian/75 backdrop:backdrop-blur-md"
+      className="project-dialog m-auto max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-[1.25rem] border border-white/10 bg-onyx p-0 text-bone backdrop:bg-obsidian/75 backdrop:backdrop-blur-md"
     >
       {project && (
         <article>
@@ -30,13 +30,17 @@ export default function ProjectDialog({ project, index, onClose }) {
             project={project}
             index={index}
             eager
-            className={isFilled(project.image) ? 'h-auto' : 'aspect-[16/10]'}
+            className={
+              isFilled(project.image)
+                ? 'h-[min(24svh,200px)] object-top md:h-[min(34svh,280px)]'
+                : 'aspect-[16/10] max-h-[min(24svh,200px)] md:max-h-[min(34svh,280px)]'
+            }
           />
-          <div className="p-6 md:p-10">
-            <div className="mb-6 flex items-start justify-between gap-6">
+          <div className="p-5 md:p-8">
+            <div className="mb-5 flex items-start justify-between gap-6">
               <div>
                 <p className="mb-2 text-sm text-gold tabular-nums">{meta.join(' · ')}</p>
-                <h3 id="dialog-title" className="wide text-2xl font-bold md:text-4xl">
+                <h3 id="dialog-title" className="wide text-xl leading-tight font-bold text-balance md:text-[1.75rem]">
                   {project.title}
                 </h3>
               </div>
@@ -52,7 +56,7 @@ export default function ProjectDialog({ project, index, onClose }) {
               </button>
             </div>
 
-            <dl className="mb-6 grid gap-4 border-y border-white/10 py-5 text-sm sm:grid-cols-2">
+            <dl className="mb-5 grid gap-4 border-y border-white/10 py-4 text-sm sm:grid-cols-2">
               {isFilled(project.role) && (
                 <div>
                   <dt className="mb-1 text-ash">Role</dt>
@@ -71,7 +75,7 @@ export default function ProjectDialog({ project, index, onClose }) {
               </div>
             </dl>
 
-            <p className="mb-8 text-base leading-relaxed text-ash md:text-lg">{project.summary}</p>
+            <p className="mb-6 text-[0.95rem] leading-relaxed text-ash">{project.summary}</p>
 
             {isFilled(project.url) ? (
               <a

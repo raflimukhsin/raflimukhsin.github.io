@@ -28,7 +28,7 @@ function createProgram(gl) {
   return program
 }
 
-// Deterministic PRNG so the planet looks the same on every visit.
+// Deterministic PRNG so the stone looks the same on every visit.
 function mulberry32(seed) {
   return () => {
     seed |= 0
@@ -39,62 +39,79 @@ function mulberry32(seed) {
   }
 }
 
+// The pebble's radii; RADII in obsidianShader.js holds the same values.
+const STONE_RADII = [1.0, 0.7, 0.85]
+
+// A point on the pebble's surface in direction (dx, dy, dz), with soft, uneven swells so the
+// stone never reads as a perfect ellipsoid.
+function onStone(dx, dy, dz, lift = 0) {
+  const [a, b, c] = STONE_RADII
+  const len = Math.hypot(dx, dy, dz) || 1
+  const [x, y, z] = [(dx / len) * a, (dy / len) * b, (dz / len) * c]
+  const swell = 1 + 0.035 * Math.sin(x * 2.3 + 0.8) * Math.sin(y * 2.9 + 0.3) * Math.sin(z * 2.1 + 1.7) + lift
+  return [x * swell, y * swell, z * swell]
+}
+
+// Two veins of light across the stone, as paths of directions: s runs 0..1 along each vein.
+const VEINS = [
+  (s) => {
+    const th = -1.9 + s * 3.4
+    return [Math.cos(th), 0.2 + 0.3 * Math.sin(s * 5.2 + 0.4), Math.sin(th)]
+  },
+  (s) => {
+    const th = 0.5 + s * 2.2
+    return [Math.cos(th) * 0.8, -0.55 + s * 1.1 + 0.15 * Math.sin(s * 7.0), Math.sin(th)]
+  },
+]
+
 function buildParticles(count) {
   const rand = mulberry32(7)
   const pos = new Float32Array(count * 3)
   const seed = new Float32Array(count * 4)
   for (let i = 0; i < count; i++) {
     const r0 = rand()
-    let x, y, z, group, size
-    if (r0 < 0.58) {
-      // Sphere shell, slightly denser toward the equator for a banded look.
-      const u = rand() * 2 - 1
-      const v = Math.sign(u) * Math.pow(Math.abs(u), 1.15)
-      const th = rand() * Math.PI * 2
-      const s = Math.sqrt(1 - v * v)
-      const r = 1 + (rand() - 0.5) * 0.025
-      x = s * Math.cos(th) * r
-      y = v * r
-      z = s * Math.sin(th) * r
-      group = 0
-      size = 1.4 + rand() * 1.8
-    } else if (r0 < 0.93) {
-      // Ring lanes with gaps, like a planetary ring.
-      let r
-      do {
-        r = 1.45 + Math.pow(rand(), 1.4) * 1.05
-      } while (Math.abs(r - 1.86) < 0.035 || Math.abs(r - 2.2) < 0.02)
-      const th = rand() * Math.PI * 2
-      x = Math.cos(th) * r
-      z = Math.sin(th) * r
-      y = (rand() - 0.5) * 0.018
-      group = 1
-      size = 1.2 + rand() * 1.5
-    } else {
-      // Sparse halo of drifting dust with a few soft bokeh motes.
+    let p, group, size
+    if (r0 < 0.72) {
+      // The surface: a fine, even skin of dust.
       const u = rand() * 2 - 1
       const th = rand() * Math.PI * 2
       const s = Math.sqrt(1 - u * u)
-      const r = 2.4 + rand() * 2.6
-      x = s * Math.cos(th) * r
-      y = u * r * 0.7
-      z = s * Math.sin(th) * r
+      p = onStone(s * Math.cos(th), u, s * Math.sin(th), (rand() - 0.5) * 0.02)
+      group = 0
+      size = 1.3 + rand() * 1.6
+    } else if (r0 < 0.8) {
+      // Veins: thin lines that taper at both ends.
+      const vein = VEINS[rand() < 0.6 ? 0 : 1]
+      const s = rand()
+      const taper = Math.sin(Math.PI * s)
+      const [dx, dy, dz] = vein(s)
+      const jitter = 0.03 * taper
+      p = onStone(dx + (rand() - 0.5) * jitter, dy + (rand() - 0.5) * jitter, dz + (rand() - 0.5) * jitter, 0.006)
+      group = 1
+      size = 1.5 + rand() * 1.3 * taper
+    } else {
+      // A thin halo of drifting dust close around the stone, with a few soft bokeh motes.
+      const u = rand() * 2 - 1
+      const th = rand() * Math.PI * 2
+      const s = Math.sqrt(1 - u * u)
+      p = onStone(s * Math.cos(th), u, s * Math.sin(th), 0.1 + Math.pow(rand(), 2) * 0.4)
       group = 2
-      size = rand() < 0.025 ? 4 + rand() * 4 : 1 + rand() * 1.4
+      size = rand() < 0.03 ? 3 + rand() * 3 : 0.9 + rand() * 1.2
     }
-    pos.set([x, y, z], i * 3)
+    pos.set(p, i * 3)
     seed.set([rand(), rand(), group, size], i * 4)
   }
   return { pos, seed }
 }
 
-// Where the planet sits: right of the headline on wide screens, above it on tall ones.
-// On-screen radius of the sphere (with its glowing rim) per unit of uScale, as a fraction of half the height.
-const SPHERE = (2 / 5.4) * 1.2
+// Where the stone sits: right of the headline on wide screens, above it on tall ones.
+// On-screen radius of the stone (with its halo) per unit of uScale, as a fraction of half the height.
+const SPHERE = (2 / 5.4) * 1.3
 
 /**
- * Finds the largest open area of the hero that no text touches and fits the planet there.
- * Text boxes are measured line by line, so the planet can tuck in beside a short line.
+ * Finds the largest open area of the hero that no text touches and fits the stone there.
+ * Text boxes are measured line by line, so the stone can tuck in beside a short line; elements
+ * marked data-keepout="box" keep their whole box clear (rules and borders included).
  */
 function fitLayout(canvas) {
   const W = canvas.clientWidth
@@ -107,26 +124,27 @@ function fitLayout(canvas) {
     .closest('section')
     ?.querySelectorAll('[data-keepout]')
     .forEach((el) => {
-      range.selectNodeContents(el)
-      for (const r of range.getClientRects()) {
+      const found = el.dataset.keepout === 'box' ? [el.getBoundingClientRect()] : (range.selectNodeContents(el), range.getClientRects())
+      for (const r of found) {
         if (r.width < 1 || r.height < 1) continue
         rects.push({ left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top })
       }
     })
 
-  const rMax = Math.min(H * 0.27, W * 0.3)
+  const rMax = Math.min(H * 0.3, W * 0.36)
   let best = { r: -1, x: W * 0.7, y: H * 0.35, score: -Infinity }
   for (let i = 0; i <= 28; i++) {
     for (let j = 0; j <= 20; j++) {
       const x = W * (0.08 + (0.9 * i) / 28)
       const y = H * (0.06 + (0.88 * j) / 20)
-      // The planet may bleed a little past the screen edge, never much.
-      let r = Math.min(rMax, Math.min(x, W - x, y, H - y) / 0.85)
+      // The whole stone stays on screen, with a little air around it.
+      let r = Math.min(rMax, Math.min(x, W - x, y, H - y) / 1.1)
+      // Every rect is checked: stopping early would leave r unverified, and the position bonus
+      // below could then pick a spot that overlaps text further down the list.
       for (const b of rects) {
         const dx = Math.max(b.left - x, 0, x - b.right)
         const dy = Math.max(b.top - y, 0, y - b.bottom)
         r = Math.min(r, Math.hypot(dx, dy) - pad)
-        if (r <= best.r) break
       }
       // Slight preference for the right and the upper half, where the eye expects it.
       const score = r + (x / W) * 6 - (y / H) * 4
@@ -165,7 +183,7 @@ export default function ObsidianScene({ started, reducedMotion, paused = false, 
   useEffect(() => {
     startedRef.current = started
     wakeRef.current?.()
-    // The headline settles into place after its entrance; fit the planet to where it ends up.
+    // The headline settles into place after its entrance; fit the stone to where it ends up.
     if (!started) return
     const id = setTimeout(() => remeasureRef.current?.(), 1700)
     return () => clearTimeout(id)
@@ -194,7 +212,7 @@ export default function ObsidianScene({ started, reducedMotion, paused = false, 
     }
 
     const coarse = window.matchMedia('(pointer: coarse)').matches
-    const count = coarse ? 28000 : 70000
+    const count = coarse ? 22000 : 48000
     const { pos, seed } = buildParticles(count)
 
     gl.useProgram(program)
@@ -372,7 +390,7 @@ export default function ObsidianScene({ started, reducedMotion, paused = false, 
 
   return (
     <div className="absolute inset-0" aria-hidden="true">
-      {/* Soft bloom behind the planet; the particles add light on top of it. */}
+      {/* Soft bloom behind the stone; the particles add light on top of it. */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_var(--bloom-r,30vmax)_at_var(--bloom-x,70%)_var(--bloom-y,40%),rgba(231,184,101,0.11),transparent)]" />
       <canvas ref={canvasRef} className={`relative block h-full w-full ${failed ? 'hidden' : ''}`} />
       {failed && (
