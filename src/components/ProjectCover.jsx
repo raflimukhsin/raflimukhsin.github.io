@@ -50,6 +50,7 @@ export default function ProjectCover({
       loading={eager ? 'eager' : 'lazy'}
       onError={() => setAttempt((a) => a + 1)}
       className={`w-full object-cover ${className}`}
+      style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}
     />
   )
 }

@@ -73,6 +73,8 @@ export const profile = {
   image: path or URL of the project screenshot. Leave '' to use the built-in light cover.
   shortTitle: optional, shown on the deck card when `title` is too long to fit; the dialog
   always shows the full `title`.
+  imagePosition: optional CSS object-position for the screenshot, e.g. 'left top' for a wide
+  screenshot whose title sits at the left.
   fallbackImage: optional, shown if `image` fails to load.
   year / role: optional, leave '' to hide.
   url: live demo or repository link. Leave '' if there is none yet.
@@ -102,7 +104,8 @@ export const projects = [
     summary:
       'A simple app for keeping track of tasks: add them, change them, and tick them off when they are done.',
     stack: ['Laravel', 'Blade'],
-    image: `${OLD_SITE}/task.png`,
+    image: '/projects/task.png',
+    imagePosition: 'left top',
     url: 'https://github.com/2500016056-web/first-project',
   },
   {
@@ -114,7 +117,7 @@ export const projects = [
     summary:
       'One page that lays out the building blocks of a website’s look, from layout and text to colour and effects, side by side.',
     stack: ['Tailwind CSS', 'HTML'],
-    image: `${OLD_SITE}/tailwind.png`,
+    image: '/projects/tailwind.png',
     url: 'https://github.com/2500016056-web/tailwind-utility-class-vanillla',
   },
 ]
