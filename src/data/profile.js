@@ -74,10 +74,12 @@ export const profile = {
   fallbackImage: optional, shown if `image` fails to load.
   year / role: optional, leave '' to hide.
   url: live demo or repository link. Leave '' if there is none yet.
+  icon: card icon, one of 'people', 'checklist', 'palette'.
 */
 export const projects = [
   {
     id: 'hris-recruitment',
+    icon: 'people',
     title: 'BoundTech HRIS: Recruitment & Concurrency Control',
     shortTitle: 'BoundTech HRIS',
     year: '2026',
@@ -91,6 +93,7 @@ export const projects = [
   },
   {
     id: 'task-tracker',
+    icon: 'checklist',
     title: 'Task Tracker Laravel',
     year: '',
     role: '',
@@ -102,6 +105,7 @@ export const projects = [
   },
   {
     id: 'tailwind-showcase',
+    icon: 'palette',
     title: 'Tailwind Utility Showcase',
     year: '',
     role: '',

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import LiquidLight from './LiquidLight.jsx'
 import EmailAction from './EmailAction.jsx'
-import GoldStar from './GoldStar.jsx'
+import GoldSculpture from './GoldSculpture.jsx'
 import Orbits from './Orbits.jsx'
 
 function SplitName({ text }) {
@@ -60,7 +60,14 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
           <div className="orbit-spin absolute inset-[16.5%]">
             <span className="absolute top-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-[0_0_10px_rgba(231,184,101,0.9)]" />
           </div>
-          <GoldStar className="absolute top-1/2 left-1/2 h-[84%] w-[84%] -translate-x-1/2 -translate-y-1/2" />
+          <span className="absolute top-1/2 left-1/2 h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(231,184,101,0.28),transparent)] blur-xl" />
+          <GoldSculpture
+            shape="planet"
+            paused={paused}
+            reducedMotion={reducedMotion}
+            drift={0}
+            className="absolute top-1/2 left-1/2 h-[52%] w-[52%] -translate-x-1/2 -translate-y-1/2"
+          />
         </div>
         <svg viewBox="0 0 1000 200" preserveAspectRatio="none" className="absolute top-[40%] left-[24%] hidden h-[24%] w-[80%] -rotate-[5deg] text-gold lg:block" fill="none">
           <ellipse cx="500" cy="100" rx="498" ry="98" stroke="currentColor" strokeOpacity="0.22" vectorEffect="non-scaling-stroke" />
@@ -105,7 +112,7 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
         <h1
           id="hero-title"
           aria-label={profile.name}
-          className="relative z-30 -mt-[16vw] text-center text-[clamp(2.5rem,15vw,8rem)] leading-[0.95] font-extralight tracking-[-0.04em] whitespace-nowrap text-bone lg:absolute lg:top-[61%] lg:left-[32.6%] lg:z-10 lg:mt-0 lg:text-left lg:text-[min(10.9vw,17.4svh)] lg:leading-[1.15]"
+          className="relative z-30 -mt-[16vw] text-center text-[clamp(2.5rem,15vw,8rem)] leading-[0.95] font-extralight tracking-[-0.04em] whitespace-nowrap text-bone lg:absolute lg:top-[61%] lg:left-[35.2%] lg:z-10 lg:mt-0 lg:text-left lg:text-[min(10.9vw,17.4svh)] lg:leading-[1.15]"
         >
           <SplitName text={name} />
         </h1>

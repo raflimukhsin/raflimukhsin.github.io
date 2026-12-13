@@ -492,52 +492,8 @@ dialog.project-dialog[open]::backdrop {
   animation-direction: alternate-reverse;
 }
 
-/* ---------- Gold star: breathes slowly, flares shimmer ---------- */
-.gold-star-body {
-  transform-origin: center;
-  transform-box: fill-box;
-  animation: star-breathe 7s ease-in-out infinite;
-}
-
-.gold-star-halo {
-  animation: star-halo 7s ease-in-out infinite;
-}
-
-.gold-star-flare {
-  transform-origin: center;
-  transform-box: fill-box;
-  animation: star-flare 9s ease-in-out infinite;
-}
-
-.is-paused .gold-star-body,
-.is-paused .gold-star-halo,
-.is-paused .gold-star-flare,
 .is-paused .orbit-spin {
   animation-play-state: paused;
-}
-
-@keyframes star-breathe {
-  50% {
-    transform: scale(1.06) rotate(8deg);
-  }
-}
-
-@keyframes star-halo {
-  50% {
-    opacity: 0.65;
-  }
-}
-
-@keyframes star-flare {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 /* A small moon that travels one orbit very slowly. */

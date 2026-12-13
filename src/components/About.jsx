@@ -3,7 +3,6 @@ import SectionHead from './SectionHead.jsx'
 import ProfileCard from './ProfileCard.jsx'
 import Scribble from './Scribble.jsx'
 import Ambient from './Ambient.jsx'
-import GoldStar from './GoldStar.jsx'
 import Orbits from './Orbits.jsx'
 import { useReducedMotion } from '../hooks/useMedia.js'
 
@@ -122,7 +121,6 @@ export default function About({ profile, paused = false, reducedMotion = false }
                   <span className="absolute top-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-[0_0_10px_rgba(231,184,101,0.9)]" />
                 </div>
               </div>
-              <GoldStar className="absolute -top-10 -right-6 z-10 h-24 w-24 md:-right-12 md:h-28 md:w-28" />
               <ProfileCard profile={profile} />
             </div>
           </div>

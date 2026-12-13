@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import SectionHead from "./SectionHead.jsx";
 import Ambient from "./Ambient.jsx";
-import GoldStar from "./GoldStar.jsx";
+import GoldSculpture from "./GoldSculpture.jsx";
 import Orbits from "./Orbits.jsx";
 import ProjectCover from "./ProjectCover.jsx";
 import ProjectDialog from "./ProjectDialog.jsx";
@@ -60,13 +60,50 @@ function computeLayout(n, width, spread, peek) {
   return { w, h, height: rows * (h + GAP + arc) + arc, items };
 }
 
-// Shared back of every card, like a deck lying face down: engraved rings around a gold ringed
-// planet, with the owner's initials as corner indices.
+// Line icons that say at a glance what each project is.
+const ICONS = {
+  people: (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 19c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2" />
+      <circle cx="17" cy="9.5" r="2.4" />
+      <path d="M16.2 14.2c2.4.2 4.2 1.8 4.8 4.8" />
+    </>
+  ),
+  checklist: (
+    <>
+      <path d="M4 6.5l1.6 1.6L8.5 5" />
+      <path d="M4 12.5l1.6 1.6L8.5 11" />
+      <path d="M4 18.5l1.6 1.6L8.5 17" />
+      <path d="M11.5 7h8.5M11.5 13h8.5M11.5 19h6" />
+    </>
+  ),
+  palette: (
+    <>
+      <path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 1.9-1 1.4-2.1-.6-1.2.1-2.4 1.5-2.4h1.9a3.7 3.7 0 0 0 3.7-3.7C20.5 7.3 16.7 3.5 12 3.5Z" />
+      <circle cx="7.8" cy="11" r="1.1" />
+      <circle cx="10.5" cy="7.3" r="1.1" />
+      <circle cx="15" cy="7.6" r="1.1" />
+    </>
+  ),
+};
+
+function ProjectIcon({ name, className = "" }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      {ICONS[name] ?? ICONS.checklist}
+    </svg>
+  );
+}
+
+// Shared back of every card, like a deck lying face down: an arched window of engraved rings
+// around a gold ringed planet, with the owner's initials as corner indices.
 function CardBack({ initials }) {
   return (
-    <span className="flip-side flip-back absolute inset-0 overflow-hidden border border-gold/60 bg-onyx">
-      <span className="absolute inset-[6%] border border-gold/30" />
-      <svg viewBox="0 0 200 200" className="absolute top-1/2 left-1/2 w-[86%] -translate-x-1/2 -translate-y-1/2 text-white">
+    <span className="flip-side flip-back absolute inset-0 overflow-hidden rounded-[22px] border border-gold/55 bg-[radial-gradient(120%_80%_at_50%_0%,#1a1710_0%,#0b0b0e_60%)]">
+      <span className="absolute inset-[4.5%] rounded-[16px] border border-gold/25" />
+      <span className="absolute inset-x-[16%] top-[15%] bottom-[15%] rounded-t-full rounded-b-[14px] border border-gold/35 bg-[radial-gradient(circle_at_50%_45%,rgba(231,184,101,0.12),transparent_70%)]" />
+      <svg viewBox="0 0 200 200" className="absolute top-[52%] left-1/2 w-[62%] -translate-x-1/2 -translate-y-1/2 text-white">
         <defs>
           <radialGradient id="card-planet" cx="38%" cy="32%" r="70%">
             <stop offset="0%" stopColor="#f6dca3" />
@@ -74,14 +111,14 @@ function CardBack({ initials }) {
             <stop offset="100%" stopColor="#6b4a17" />
           </radialGradient>
         </defs>
-        {[92, 70, 48].map((r) => (
-          <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="0.6" />
+        {[92, 70, 48].map((r, i) => (
+          <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="0.6" strokeDasharray={i === 1 ? "1.5 4" : undefined} />
         ))}
-        <circle cx="100" cy="100" r="17" fill="url(#card-planet)" />
-        <ellipse cx="100" cy="100" rx="33" ry="8" fill="none" stroke="#e7b865" strokeWidth="1.2" transform="rotate(-8 100 100)" />
+        <circle cx="100" cy="100" r="19" fill="url(#card-planet)" />
+        <ellipse cx="100" cy="100" rx="36" ry="8.5" fill="none" stroke="#e7b865" strokeWidth="1.2" transform="rotate(-8 100 100)" />
       </svg>
-      <span className="label-caps absolute top-[10%] left-[11%] tracking-[0.3em] text-gold">{initials}</span>
-      <span className="label-caps absolute right-[11%] bottom-[10%] rotate-180 tracking-[0.3em] text-gold">{initials}</span>
+      <span className="label-caps absolute top-[8%] left-[9%] text-[0.65rem] tracking-[0.3em] text-gold">{initials}</span>
+      <span className="label-caps absolute right-[9%] bottom-[8%] rotate-180 text-[0.65rem] tracking-[0.3em] text-gold">{initials}</span>
     </span>
   );
 }
@@ -99,7 +136,7 @@ function ProjectCard({
 
   return (
     <TiltCard
-      radius="rounded-none"
+      radius="rounded-[22px]"
       className={`h-full ${faceDown ? "is-flipped" : ""}`}
       faceClassName="group/card"
     >
@@ -113,9 +150,9 @@ function ProjectCard({
           tabIndex={interactive ? 0 : -1}
           aria-hidden={!interactive}
           aria-haspopup="dialog"
-          className="flip-side group relative flex h-full w-full flex-col overflow-hidden border border-white/15 bg-onyx text-left transition-colors duration-500 hover:border-gold/70 focus-visible:border-gold"
+          className="flip-side group relative flex h-full w-full flex-col overflow-hidden rounded-[22px] border border-white/12 bg-[linear-gradient(165deg,#17161a_0%,#0b0b0e_70%)] p-[3.5%] text-left transition-colors duration-500 hover:border-gold/70 focus-visible:border-gold"
         >
-          <span className="relative block h-[42%] shrink-0 overflow-hidden">
+          <span className="relative block h-[43%] shrink-0 overflow-hidden rounded-[16px] border border-white/8">
             <ProjectCover
               project={project}
               index={index}
@@ -124,10 +161,16 @@ function ProjectCard({
               className="absolute inset-0 h-full object-cover object-top brightness-[0.85] transition-[filter,transform] duration-1000 ease-glide group-hover:scale-[1.04] group-hover:brightness-100 group-focus-visible:brightness-100"
             />
             {/* Screenshot dissolves into the card body instead of ending on a hard edge. */}
-            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-onyx to-transparent" />
+            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#111114] to-transparent" />
+            <span className="absolute top-3 left-3 grid h-10 w-10 place-items-center rounded-full border border-gold/45 bg-obsidian/70 text-gold backdrop-blur-sm">
+              <ProjectIcon name={project.icon} className="h-5 w-5" />
+            </span>
+            <span className="label-caps absolute top-4 right-4 rounded-full bg-obsidian/60 px-2.5 py-1 text-[0.65rem] text-bone tabular-nums backdrop-blur-sm">
+              {String(index + 1).padStart(2, "0")}
+            </span>
           </span>
 
-          <span className="relative flex flex-1 flex-col px-[8%] pt-2 pb-[7%]">
+          <span className="relative flex flex-1 flex-col px-[5%] pt-4 pb-[4%]">
             {meta.length > 0 && <span className="label-caps text-gold">{meta.join(' · ')}</span>}
             <span className="mt-2 block text-[clamp(1.45rem,2.3vw,2rem)] leading-[1.1] font-extralight tracking-[-0.02em] text-balance text-bone">
               {isFilled(project.shortTitle) ? project.shortTitle : project.title}
@@ -201,7 +244,12 @@ export default function Works({ projects, ownerName = "", paused = false, reduce
           dashed={[1]}
         />
       </div>
-      <GoldStar className="absolute top-[9%] right-[8%] h-28 w-28 md:top-[12%] md:right-[12%] md:h-40 md:w-40" />
+      <GoldSculpture
+        shape="ring"
+        paused={paused}
+        reducedMotion={reducedMotion}
+        className="absolute top-[7%] right-[6%] h-28 w-28 md:top-[10%] md:right-[11%] md:h-44 md:w-44"
+      />
       <div className="relative mx-auto max-w-[1280px]">
         <SectionHead
           index="01"
