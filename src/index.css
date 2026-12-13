@@ -420,3 +420,25 @@ dialog.project-dialog[open]::backdrop {
     transition-delay: 0s !important;
   }
 }
+
+/* ---------- Liquid light fallback (no WebGL): soft pools of the same three colours ---------- */
+.liquid-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+}
+
+.liquid-fallback.is-animated .liquid-blob {
+  animation: liquid-drift 38s ease-in-out infinite alternate;
+}
+
+.liquid-fallback.is-animated .liquid-blob:nth-child(2) {
+  animation-duration: 46s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes liquid-drift {
+  to {
+    transform: translate(6vw, -4vw) scale(1.15);
+  }
+}

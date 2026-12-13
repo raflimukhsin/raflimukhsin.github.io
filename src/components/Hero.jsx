@@ -1,4 +1,4 @@
-import ObsidianScene from './ObsidianScene.jsx'
+import LiquidLight from './LiquidLight.jsx'
 import EmailAction from './EmailAction.jsx'
 import { useEffect, useState } from 'react'
 import { useFinePointer } from '../hooks/useMedia.js'
@@ -64,7 +64,7 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
       aria-labelledby="hero-title"
       className={`relative isolate flex min-h-[100svh] flex-col overflow-hidden ${started ? 'is-started' : ''}`}
     >
-      <ObsidianScene started={started} reducedMotion={reducedMotion} paused={paused} onReady={onSceneReady} />
+      <LiquidLight reducedMotion={reducedMotion} paused={paused} onReady={onSceneReady} />
 
       {/* Keeps the headline legible where it overlaps the sculpture on narrow screens. */}
       <div
