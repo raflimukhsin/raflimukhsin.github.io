@@ -67,7 +67,7 @@ void main() {
   col += gold * smoothstep(0.62, 0.8, fold) * 0.12 * pool(w, uGold, vec2(0.4, 0.45));
 
   // The far left stays black for the portrait, the bottom fades into the page.
-  col *= smoothstep(0.0, 0.32, uv.x) * smoothstep(0.0, 0.18, uv.y);
+  col *= smoothstep(0.0, aspect < 1.0 ? 0.06 : 0.32, uv.x) * smoothstep(0.0, 0.18, uv.y);
   gl_FragColor = vec4(min(col, vec3(0.85)), 1.0);
 }
 `

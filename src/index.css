@@ -442,3 +442,33 @@ dialog.project-dialog[open]::backdrop {
     transform: translate(6vw, -4vw) scale(1.15);
   }
 }
+
+/* ---------- Hero: the portrait rises from the bottom edge, sparkles breathe ---------- */
+.rise-late {
+  opacity: 0;
+  transform: translateY(8%);
+  transition:
+    opacity 1.6s var(--ease-glide) 0.2s,
+    transform 1.8s var(--ease-glide) 0.2s;
+}
+
+.is-started .rise-late {
+  opacity: 1;
+  transform: none;
+}
+
+.twinkle {
+  animation: twinkle 4.8s ease-in-out infinite;
+  animation-delay: var(--t, 0s);
+}
+
+.is-paused .twinkle {
+  animation-play-state: paused;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
