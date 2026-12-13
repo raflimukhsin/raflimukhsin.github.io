@@ -26,7 +26,7 @@ export default function CtaBand({ cta, email, city, paused, reducedMotion }) {
     <section
       ref={ref}
       aria-labelledby="cta-title"
-      className={`relative isolate overflow-hidden border-y border-gold/15 bg-obsidian px-5 py-20 text-bone sm:px-8 md:py-28 lg:px-20 ${paused ? 'is-paused' : ''}`}
+      className={`relative isolate overflow-hidden border-y border-gold/15 px-5 py-20 text-bone sm:px-8 md:py-28 lg:px-20 ${paused ? 'is-paused' : ''}`}
     >
       <div aria-hidden="true" className="pointer-events-none absolute top-1/2 left-[-10%] -z-10 h-[60%] w-[50%] -translate-y-1/2 rounded-full bg-oxblood/40 blur-[120px]" />
 

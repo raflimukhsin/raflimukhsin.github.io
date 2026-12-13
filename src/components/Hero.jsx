@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import LiquidLight from './LiquidLight.jsx'
+import Veins from './Veins.jsx'
 import EmailAction from './EmailAction.jsx'
 import Orbits from './Orbits.jsx'
 
@@ -52,6 +53,8 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
       <LiquidLight reducedMotion={reducedMotion} paused={paused} onReady={onSceneReady} gold={[0.56, 0.86]} />
       {/* On phones the text sits on the light, so the lower part is dimmed to keep it readable. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(180deg,transparent_0%,rgba(0,0,0,0.55)_30%,rgba(0,0,0,0.82)_100%)] lg:hidden" />
+      {/* The veins start here, over the light, and carry on down the page behind the sections. */}
+      <Veins paused={paused || reducedMotion} />
 
       {/* Ornaments: engraved orbits, a long tilted orbit behind the name, sparkles. */}
       <div aria-hidden="true" className="fade-late pointer-events-none absolute inset-0" style={{ '--d': '900ms' }}>

@@ -501,3 +501,19 @@ dialog.project-dialog[open]::backdrop {
 .card-window:hover .card-liquid {
   transform: rotate(25deg) scale(1.1);
 }
+
+/* ---------- Veins: sparks of light flowing down the strands ---------- */
+.vein-flow {
+  filter: drop-shadow(0 0 3px rgba(246, 220, 163, 0.9));
+  animation: vein-flow 9s linear infinite;
+}
+
+.veins.is-paused .vein-flow {
+  animation-play-state: paused;
+}
+
+@keyframes vein-flow {
+  to {
+    stroke-dashoffset: -222;
+  }
+}

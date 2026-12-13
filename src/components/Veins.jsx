@@ -1,0 +1,85 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+
+const STRANDS = 26
+const WIDTH = 200
+
+// The centre of the ribbon and how wide it fans out, at height y.
+function centre(y) {
+  return 112 + 58 * Math.sin(y / 190 + 0.6) + 14 * Math.sin(y / 85 + 2.1)
+}
+// The ribbon twists: its width swings through zero, so the strands cross like a turning sheet.
+function spread(y) {
+  return (42 + 20 * Math.sin(y / 260 + 1.3)) * Math.cos(y / 140 + 0.4)
+}
+
+// One strand: a smooth path down the page, offset across the ribbon by k (-1..1).
+function strandPath(k, height, seed) {
+  const step = 22
+  const pts = []
+  for (let y = -step; y <= height + step; y += step) {
+    const wobble = 2.5 * Math.sin(y / (70 + seed * 9) + seed * 1.7)
+    pts.push([centre(y) + k * spread(y) + wobble, y])
+  }
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1]}`
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x, y] = pts[i]
+    const [nx, ny] = pts[i + 1]
+    d += ` Q${x.toFixed(1)} ${y} ${((x + nx) / 2).toFixed(1)} ${(y + ny) / 2}`
+  }
+  return d
+}
+
+// A ribbon of thin lines running down the right side of the whole page, like veins, in the
+// liquid light's colours. A few strands carry small sparks of light flowing downwards.
+export default function Veins({ paused = false, className = '' }) {
+  const ref = useRef(null)
+  const [height, setHeight] = useState(0)
+
+  useEffect(() => {
+    const el = ref.current
+    const ro = new ResizeObserver(() => setHeight(Math.round(el.clientHeight)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const strands = useMemo(
+    () => (height ? Array.from({ length: STRANDS }, (_, i) => strandPath((i / (STRANDS - 1)) * 2 - 1, height, i)) : []),
+    [height],
+  )
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className={`veins pointer-events-none absolute inset-y-0 right-0 w-[42vw] opacity-45 mix-blend-screen md:w-[44vw] md:opacity-100 lg:w-[36vw] ${paused ? 'is-paused' : ''} ${className}`}
+    >
+      {height > 0 && (
+        <svg viewBox={`0 0 ${WIDTH} ${height}`} preserveAspectRatio="none" className="h-full w-full overflow-visible">
+          <defs>
+            <linearGradient id="vein-ink" gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1="0" y1="0" x2="0" y2="2600">
+              <stop offset="0" stopColor="#e7b865" />
+              <stop offset="0.22" stopColor="#8c2a2f" />
+              <stop offset="0.45" stopColor="#2f7a5f" />
+              <stop offset="0.65" stopColor="#e7b865" />
+              <stop offset="0.85" stopColor="#8c2a2f" />
+              <stop offset="1" stopColor="#2f7a5f" />
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke="url(#vein-ink)" vectorEffect="non-scaling-stroke">
+            {strands.map((d, i) => (
+              <path key={i} d={d} strokeWidth={i % 5 === 0 ? 1.1 : 0.6} strokeOpacity={0.22 + 0.4 * Math.sin((i / (STRANDS - 1)) * Math.PI)} vectorEffect="non-scaling-stroke" />
+            ))}
+          </g>
+          {/* Light flowing down a few strands. */}
+          <g fill="none" stroke="#f6dca3" strokeLinecap="round">
+            {strands
+              .filter((_, i) => i % 4 === 2)
+              .map((d, i) => (
+                <path key={i} d={d} className="vein-flow" strokeWidth="1.6" strokeDasharray="2 220" style={{ animationDelay: `${-i * 2.3}s` }} vectorEffect="non-scaling-stroke" />
+              ))}
+          </g>
+        </svg>
+      )}
+    </div>
+  )
+}
