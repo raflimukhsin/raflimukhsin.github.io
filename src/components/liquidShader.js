@@ -59,12 +59,12 @@ void main() {
 
   float drift = sin(t * 3.0);
   vec3 col = vec3(0.0);
-  col += green * 1.5 * pool(w, vec2(0.46, 0.26 + 0.03 * drift), vec2(0.22, 0.26));
-  col += oxblood * 1.15 * pool(w, vec2(0.86, 0.42 - 0.03 * drift), vec2(0.24, 0.42));
-  col += gold * 0.62 * pool(w, uGold + vec2(0.02 * drift, 0.0), vec2(0.26, 0.3));
+  col += green * 1.75 * pool(w, vec2(0.46, 0.26 + 0.03 * drift), vec2(0.22, 0.26));
+  col += oxblood * 1.35 * pool(w, vec2(0.86, 0.42 - 0.03 * drift), vec2(0.24, 0.42));
+  col += gold * 0.72 * pool(w, uGold + vec2(0.02 * drift, 0.0), vec2(0.26, 0.3));
   // A faint lit crest where the warp folds, so the light reads as liquid rather than fog.
   float fold = fbm(p * 1.7 + 4.0 * r);
-  col += gold * smoothstep(0.62, 0.8, fold) * 0.12 * pool(w, uGold, vec2(0.4, 0.45));
+  col += gold * smoothstep(0.62, 0.8, fold) * 0.18 * pool(w, uGold, vec2(0.4, 0.45));
 
   // The far left stays black for the portrait, the bottom fades into the page.
   col *= smoothstep(0.0, aspect < 1.0 ? 0.06 : 0.32, uv.x) * smoothstep(0.0, 0.18, uv.y);

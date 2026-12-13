@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import SectionHead from "./SectionHead.jsx";
+import Ambient from "./Ambient.jsx";
+import GoldStar from "./GoldStar.jsx";
+import Orbits from "./Orbits.jsx";
 import ProjectCover from "./ProjectCover.jsx";
 import ProjectDialog from "./ProjectDialog.jsx";
 import TiltCard from "./TiltCard.jsx";
@@ -148,7 +151,7 @@ function ProjectCard({
   );
 }
 
-export default function Works({ projects, ownerName = "" }) {
+export default function Works({ projects, ownerName = "", paused = false, reducedMotion = false }) {
   const initials = ownerName
     .split(/[\s.]+/)
     .filter(Boolean)
@@ -180,8 +183,25 @@ export default function Works({ projects, ownerName = "" }) {
     <section
       id="work"
       aria-labelledby="work-title"
-      className="relative px-5 py-24 sm:px-8 md:py-32 lg:px-20"
+      className={`relative isolate overflow-x-clip px-5 py-24 sm:px-8 md:py-32 lg:px-20 ${paused ? "is-paused" : ""}`}
     >
+      <Ambient
+        animated={!paused && !reducedMotion}
+        pools={[
+          ["bg-green-deep", "-12%", "38%", "46%"],
+          ["bg-gold/30", "30%", "48%", "40%"],
+          ["bg-oxblood", "70%", "30%", "40%"],
+        ]}
+      />
+      {/* Orbits ringed around the deck, and the guiding star beside the title. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <Orbits
+          className="absolute top-[62%] left-1/2 h-[min(150vw,1000px)] w-[min(150vw,1000px)] -translate-x-1/2 -translate-y-1/2 text-gold opacity-70"
+          rings={[0.42, 0.7, 1]}
+          dashed={[1]}
+        />
+      </div>
+      <GoldStar className="absolute top-[9%] right-[8%] h-28 w-28 md:top-[12%] md:right-[12%] md:h-40 md:w-40" />
       <div className="relative mx-auto max-w-[1280px]">
         <SectionHead
           index="01"

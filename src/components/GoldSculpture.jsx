@@ -203,100 +203,126 @@ export default function GoldSculpture({ shape = 'ring', dark = false, paused = f
     wakeRef.current?.()
   }, [paused])
 
+  // Compiling the raymarch shader is the heaviest work on the page, so it waits until the piece
+  // is about to scroll into view and the browser is idle.
   useEffect(() => {
     const canvas = canvasRef.current
     const wrap = wrapRef.current
-    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false })
-    const vs = gl && compile(gl, gl.VERTEX_SHADER, VERT)
-    const fs = gl && compile(gl, gl.FRAGMENT_SHADER, FRAG)
-    if (!gl || !vs || !fs) {
-      queueMicrotask(() => setFailed(true))
-      return
-    }
-    const prog = gl.createProgram()
-    gl.attachShader(prog, vs)
-    gl.attachShader(prog, fs)
-    gl.linkProgram(prog)
-    gl.useProgram(prog)
-
-    const buf = gl.createBuffer()
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf)
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-    const aPos = gl.getAttribLocation(prog, 'aPos')
-    gl.enableVertexAttribArray(aPos)
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
-
-    const u = Object.fromEntries(['uRes', 'uTime', 'uScroll', 'uShape', 'uDark'].map((k) => [k, gl.getUniformLocation(prog, k)]))
-    gl.uniform1f(u.uShape, SHAPES[shape] ?? 0)
-    gl.uniform1f(u.uDark, dark ? 1 : 0)
-
-    let raf = 0
-    let visible = false
-    let clock = 0
-    let last = performance.now()
-
-    const resize = () => {
-      // Render above screen resolution; the browser's downscale smooths the silhouette.
-      const dpr = Math.min(Math.max((window.devicePixelRatio || 1) * 1.5, 2), 3)
-      canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr))
-      canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr))
-      gl.viewport(0, 0, canvas.width, canvas.height)
-    }
-
-    const draw = (now) => {
-      const dt = Math.min(now - last, 100)
-      last = now
-      if (!reducedMotion && !pausedRef.current) clock += dt / 1000
-      // -1 when the sculpture enters at the bottom of the screen, 1 when it leaves at the top.
-      const r = wrap.getBoundingClientRect()
-      const progress = Math.max(-1.2, Math.min(1.2, 1 - ((r.top + r.height / 2) / window.innerHeight) * 2))
-      if (!reducedMotion) canvas.style.transform = `translate3d(0, ${(-progress * drift).toFixed(1)}px, 0)`
-      gl.uniform2f(u.uRes, canvas.width, canvas.height)
-      gl.uniform1f(u.uTime, clock + 4)
-      gl.uniform1f(u.uScroll, reducedMotion ? 0 : progress)
-      gl.clearColor(0, 0, 0, 0)
-      gl.clear(gl.COLOR_BUFFER_BIT)
-      gl.drawArrays(gl.TRIANGLES, 0, 3)
-    }
-
-    const loop = (now) => {
-      draw(now)
-      raf = visible && !document.hidden && !reducedMotion && !pausedRef.current ? requestAnimationFrame(loop) : 0
-    }
-    const wake = () => {
-      if (!raf && visible && !document.hidden) {
-        last = performance.now()
-        raf = requestAnimationFrame(loop)
-      }
-    }
-    wakeRef.current = wake
-
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting
-      if (visible) wake()
-    })
-    io.observe(wrap)
-    const ro = new ResizeObserver(() => {
-      resize()
-      wake()
-    })
-    ro.observe(canvas)
-    // While paused, scrolling still turns the piece: that motion is under the reader's control.
-    const onScroll = () => wake()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    document.addEventListener('visibilitychange', onScroll)
-
-    resize()
-
+    let teardown = null
+    let idle = 0
+    const schedule = window.requestIdleCallback ?? ((cb) => setTimeout(cb, 200))
+    const cancel = window.cancelIdleCallback ?? clearTimeout
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        near.disconnect()
+        idle = schedule(() => {
+          teardown = init()
+        }, { timeout: 1500 })
+      },
+      { rootMargin: '300px 0px' },
+    )
+    near.observe(wrap)
     return () => {
-      cancelAnimationFrame(raf)
-      wakeRef.current = null
-      io.disconnect()
-      ro.disconnect()
-      window.removeEventListener('scroll', onScroll)
-      document.removeEventListener('visibilitychange', onScroll)
-      gl.deleteBuffer(buf)
-      gl.deleteProgram(prog)
+      near.disconnect()
+      cancel(idle)
+      teardown?.()
+    }
+
+    function init() {
+      const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false })
+      const vs = gl && compile(gl, gl.VERTEX_SHADER, VERT)
+      const fs = gl && compile(gl, gl.FRAGMENT_SHADER, FRAG)
+      if (!gl || !vs || !fs) {
+        queueMicrotask(() => setFailed(true))
+        return
+      }
+      const prog = gl.createProgram()
+      gl.attachShader(prog, vs)
+      gl.attachShader(prog, fs)
+      gl.linkProgram(prog)
+      gl.useProgram(prog)
+
+      const buf = gl.createBuffer()
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+      const aPos = gl.getAttribLocation(prog, 'aPos')
+      gl.enableVertexAttribArray(aPos)
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
+
+      const u = Object.fromEntries(['uRes', 'uTime', 'uScroll', 'uShape', 'uDark'].map((k) => [k, gl.getUniformLocation(prog, k)]))
+      gl.uniform1f(u.uShape, SHAPES[shape] ?? 0)
+      gl.uniform1f(u.uDark, dark ? 1 : 0)
+
+      let raf = 0
+      let visible = false
+      let clock = 0
+      let last = performance.now()
+
+      const resize = () => {
+        // Render above screen resolution; the browser's downscale smooths the silhouette.
+        const dpr = Math.min(Math.max((window.devicePixelRatio || 1) * 1.5, 2), 3)
+        canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr))
+        canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr))
+        gl.viewport(0, 0, canvas.width, canvas.height)
+      }
+
+      const draw = (now) => {
+        const dt = Math.min(now - last, 100)
+        last = now
+        if (!reducedMotion && !pausedRef.current) clock += dt / 1000
+        // -1 when the sculpture enters at the bottom of the screen, 1 when it leaves at the top.
+        const r = wrap.getBoundingClientRect()
+        const progress = Math.max(-1.2, Math.min(1.2, 1 - ((r.top + r.height / 2) / window.innerHeight) * 2))
+        if (!reducedMotion) canvas.style.transform = `translate3d(0, ${(-progress * drift).toFixed(1)}px, 0)`
+        gl.uniform2f(u.uRes, canvas.width, canvas.height)
+        gl.uniform1f(u.uTime, clock + 4)
+        gl.uniform1f(u.uScroll, reducedMotion ? 0 : progress)
+        gl.clearColor(0, 0, 0, 0)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+        canvas.style.opacity = '1'
+      }
+
+      const loop = (now) => {
+        draw(now)
+        raf = visible && !document.hidden && !reducedMotion && !pausedRef.current ? requestAnimationFrame(loop) : 0
+      }
+      const wake = () => {
+        if (!raf && visible && !document.hidden) {
+          last = performance.now()
+          raf = requestAnimationFrame(loop)
+        }
+      }
+      wakeRef.current = wake
+
+      const io = new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting
+        if (visible) wake()
+      })
+      io.observe(wrap)
+      const ro = new ResizeObserver(() => {
+        resize()
+        wake()
+      })
+      ro.observe(canvas)
+      // While paused, scrolling still turns the piece: that motion is under the reader's control.
+      const onScroll = () => wake()
+      window.addEventListener('scroll', onScroll, { passive: true })
+      document.addEventListener('visibilitychange', onScroll)
+
+      resize()
+
+      return () => {
+        cancelAnimationFrame(raf)
+        wakeRef.current = null
+        io.disconnect()
+        ro.disconnect()
+        window.removeEventListener('scroll', onScroll)
+        document.removeEventListener('visibilitychange', onScroll)
+        gl.deleteBuffer(buf)
+        gl.deleteProgram(prog)
+      }
     }
   }, [shape, dark, reducedMotion, drift])
 
@@ -306,6 +332,7 @@ export default function GoldSculpture({ shape = 'ring', dark = false, paused = f
     <div ref={wrapRef} aria-hidden="true" className={`pointer-events-none ${className}`}>
       <canvas
         ref={canvasRef}
+        style={{ opacity: 0, transition: 'opacity 1.2s ease' }}
         className={`block h-full w-full will-change-transform ${dark ? 'drop-shadow-[0_18px_28px_rgba(7,7,10,0.35)]' : 'drop-shadow-[0_0_36px_rgba(231,184,101,0.28)]'}`}
       />
     </div>

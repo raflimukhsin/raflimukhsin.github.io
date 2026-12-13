@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import LiquidLight from './LiquidLight.jsx'
 import EmailAction from './EmailAction.jsx'
-import GoldSculpture from './GoldSculpture.jsx'
+import GoldStar from './GoldStar.jsx'
 import Orbits from './Orbits.jsx'
 
 function SplitName({ text }) {
@@ -56,13 +56,11 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
       <div aria-hidden="true" className="fade-late pointer-events-none absolute inset-0" style={{ '--d': '900ms' }}>
         <div className="absolute top-[6%] right-[-22%] h-[70vw] w-[70vw] max-w-[420px] max-h-[420px] text-gold sm:right-[-6%] lg:top-[45.5%] lg:right-auto lg:left-[83.3%] lg:h-[min(29vw,46svh)] lg:max-h-none lg:w-[min(29vw,46svh)] lg:max-w-none lg:-translate-x-1/2 lg:-translate-y-1/2">
           <Orbits className="absolute inset-0 h-full w-full" rings={[0.34, 0.67, 1]} dashed={[1]} />
-          <GoldSculpture
-            shape="star"
-            paused={paused}
-            reducedMotion={reducedMotion}
-            drift={0}
-            className="absolute top-1/2 left-1/2 h-[36%] w-[36%] -translate-x-1/2 -translate-y-1/2"
-          />
+          {/* A small moon travelling the middle orbit. */}
+          <div className="orbit-spin absolute inset-[16.5%]">
+            <span className="absolute top-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-[0_0_10px_rgba(231,184,101,0.9)]" />
+          </div>
+          <GoldStar className="absolute top-1/2 left-1/2 h-[84%] w-[84%] -translate-x-1/2 -translate-y-1/2" />
         </div>
         <svg viewBox="0 0 1000 200" preserveAspectRatio="none" className="absolute top-[40%] left-[24%] hidden h-[24%] w-[80%] -rotate-[5deg] text-gold lg:block" fill="none">
           <ellipse cx="500" cy="100" rx="498" ry="98" stroke="currentColor" strokeOpacity="0.22" vectorEffect="non-scaling-stroke" />

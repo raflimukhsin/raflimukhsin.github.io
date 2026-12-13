@@ -61,9 +61,9 @@ export default function App() {
         {/* The liquid light rises again at the very bottom, behind the contact block and the footer,
             so the page ends where the hero began. */}
         <div aria-hidden="true" className={`liquid-horizon pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[min(720px,110vh)] overflow-hidden ${paused || reducedMotion ? '' : 'is-animated'}`}>
-          <span className="liquid-blob bg-green-deep" style={{ left: '-10%', bottom: '-30%', width: '45vw', height: '34vw' }} />
-          <span className="liquid-blob bg-gold/35" style={{ left: '28%', bottom: '-28%', width: '44vw', height: '34vw' }} />
-          <span className="liquid-blob bg-oxblood" style={{ right: '-8%', bottom: '-30%', width: '40vw', height: '36vw' }} />
+          <span className="liquid-blob bg-green-deep" style={{ left: '-10%', bottom: '-30%', width: 'max(45vw, 340px)', height: 'max(34vw, 300px)' }} />
+          <span className="liquid-blob bg-gold/35" style={{ left: '28%', bottom: '-28%', width: 'max(44vw, 320px)', height: 'max(34vw, 300px)' }} />
+          <span className="liquid-blob bg-oxblood" style={{ right: '-8%', bottom: '-30%', width: 'max(40vw, 320px)', height: 'max(36vw, 300px)' }} />
         </div>
         <main>
           <Hero
@@ -74,10 +74,10 @@ export default function App() {
             onTogglePause={() => setPaused((v) => !v)}
             onSceneReady={onSceneReady}
           />
-          <Works projects={projects} ownerName={profile.name} />
+          <Works projects={projects} ownerName={profile.name} paused={paused} reducedMotion={reducedMotion} />
           <CtaBand cta={profile.cta} email={profile.email} paused={paused} reducedMotion={reducedMotion} />
           <SkillBand skills={profile.skills} paused={paused} />
-          <About profile={profile} />
+          <About profile={profile} paused={paused} reducedMotion={reducedMotion} />
           <Contact profile={profile} />
         </main>
         <Footer name={profile.name} />

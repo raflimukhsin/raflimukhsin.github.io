@@ -12,9 +12,9 @@ export default function CtaBand({ cta, email, paused, reducedMotion }) {
     <section
       ref={ref}
       aria-labelledby="cta-title"
-      className="relative overflow-hidden bg-[linear-gradient(115deg,#efc87e_0%,#e7b865_45%,#d9a552_100%)] px-5 py-20 text-obsidian sm:px-8 md:py-28 lg:px-20"
+      className="relative overflow-hidden bg-[linear-gradient(115deg,#efc87e_0%,#e7b865_45%,#d9a552_100%)] px-5 py-20 text-obsidian sm:px-8 max-md:pb-[58vw] md:py-28 lg:px-20"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute top-[62%] right-[-45%] h-[150vw] w-[150vw] -translate-y-1/2 sm:right-[-20%] md:top-1/2 md:right-[-8%] md:h-[min(62vw,860px)] md:w-[min(62vw,860px)]">
+      <div aria-hidden="true" className="pointer-events-none absolute right-[-35vw] bottom-[-50vw] h-[150vw] w-[150vw] md:top-1/2 md:right-[-8%] md:bottom-auto md:-translate-y-1/2 md:h-[min(62vw,860px)] md:w-[min(62vw,860px)]">
         <Orbits className="absolute inset-0 h-full w-full text-obsidian" rings={[0.28, 0.47, 0.66, 0.84, 1]} />
         <GoldSculpture
           shape="planet"
