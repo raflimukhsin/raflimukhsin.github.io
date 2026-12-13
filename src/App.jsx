@@ -11,6 +11,7 @@ import CtaBand from './components/CtaBand.jsx'
 import { profile, projects } from './data/profile.js'
 import { useReducedMotion } from './hooks/useMedia.js'
 import { isFilled } from './lib/placeholder.js'
+import { useSmoothScroll } from './hooks/useSmoothScroll.js'
 
 // Long enough to read the welcome; the page is usually ready well before this.
 const MIN_INTRO_MS = 2300
@@ -24,6 +25,7 @@ export default function App() {
   const [timedOut, setTimedOut] = useState(false)
   // One switch pauses every looping animation on the page (WCAG 2.2.2).
   const [paused, setPaused] = useState(false)
+  useSmoothScroll(!reducedMotion)
 
   const onSceneReady = useCallback(() => setSceneReady(true), [])
 
