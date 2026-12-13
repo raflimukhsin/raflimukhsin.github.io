@@ -1,5 +1,6 @@
-// Liquid light: three soft pools of gold, oxblood and deep green in black, whose edges pour and
-// fold through slow domain-warped noise. One full-screen triangle, drawn at half resolution.
+// Liquid light on black satin: three soft pools of gold, oxblood and deep green, whose edges pour
+// through slow domain-warped noise, falling on a sheet of black silk whose folds catch the light.
+// One full-screen triangle, drawn at half resolution.
 export const VERTEX = `
 attribute vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
@@ -42,6 +43,11 @@ float pool(vec2 p, vec2 c, vec2 r) {
   return exp(-dot(d, d));
 }
 
+// Height of the silk: two long, crossing swells, bent by the warp so the folds drape.
+float silk(vec2 a, float t) {
+  return 0.62 * sin(a.x * 3.4 + a.y * 1.6 + t * 1.6) + 0.38 * sin(-a.x * 1.3 + a.y * 4.6 - t * 1.1);
+}
+
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   float aspect = uRes.x / uRes.y;
@@ -65,6 +71,18 @@ void main() {
   // A faint lit crest where the warp folds, so the light reads as liquid rather than fog.
   float fold = fbm(p * 1.7 + 4.0 * r);
   col += gold * smoothstep(0.62, 0.8, fold) * 0.18 * pool(w, uGold, vec2(0.4, 0.45));
+
+  // Black satin: shade each fold by its slope and let its crest catch a glossy highlight that
+  // takes the colour of the light falling on it, plus a faint neutral sheen where no light falls.
+  vec2 sw = vec2(uv.x * aspect, uv.y) + (q - 0.5) * 1.1 + (r - 0.5) * 0.5;
+  float e = 0.01;
+  float dx = silk(sw + vec2(e, 0.0), t) - silk(sw - vec2(e, 0.0), t);
+  float dy = silk(sw + vec2(0.0, e), t) - silk(sw - vec2(0.0, e), t);
+  vec3 n = normalize(vec3(-dx, -dy, 2.0 * e * 2.2));
+  vec3 l = normalize(vec3(0.45, 0.6, 0.65));
+  float shade = 0.3 + 0.95 * max(dot(n, l), 0.0);
+  float spec = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 14.0);
+  col = col * shade + spec * (min(col, vec3(0.3)) * 1.9 + vec3(0.09, 0.085, 0.08));
 
   // The far left stays black for the portrait, the bottom fades into the page.
   col *= smoothstep(0.0, aspect < 1.0 ? 0.06 : 0.32, uv.x) * smoothstep(0.0, 0.18, uv.y);
