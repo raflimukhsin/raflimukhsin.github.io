@@ -96,14 +96,17 @@ function ProjectIcon({ name, className = "" }) {
 }
 
 // Shared back of every card, like a deck lying face down: an arched window onto the liquid
-// light, moving slowly on hover.
-function CardBack() {
+// light, moving slowly on hover, with the project's icon floating in a glass circle.
+function CardBack({ icon }) {
   return (
     <span aria-hidden="true" className="flip-side flip-back absolute inset-0 overflow-hidden rounded-[22px] border border-gold/45 bg-[linear-gradient(165deg,#17161a_0%,#0b0b0e_70%)]">
       <span className="absolute inset-[4.5%] rounded-[16px] border border-gold/20" />
       <span className="card-window absolute inset-x-[14%] top-[13%] bottom-[17%] overflow-hidden rounded-t-full rounded-b-[14px] border border-gold/40">
         <span className="card-liquid absolute inset-[-25%]" />
         <span className="absolute inset-0 bg-[radial-gradient(circle_at_34%_18%,rgba(255,250,235,0.35),transparent_28%),linear-gradient(180deg,transparent_55%,rgba(0,0,0,0.55))]" />
+        <span className="absolute top-[48%] left-1/2 grid aspect-square w-[42%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-black/25 text-bone shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_12px_30px_rgba(0,0,0,0.35)] backdrop-blur-md">
+          <ProjectIcon name={icon} className="h-[46%] w-[46%]" />
+        </span>
       </span>
       <span className="label-caps absolute inset-x-0 bottom-[7.5%] text-center text-[0.6rem] tracking-[0.4em] text-gold/80">Portfolio</span>
     </span>
@@ -174,7 +177,7 @@ function ProjectCard({
             </span>
           </span>
         </button>
-        <CardBack />
+        <CardBack icon={project.icon} />
       </div>
     </TiltCard>
   );

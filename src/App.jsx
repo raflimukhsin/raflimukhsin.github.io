@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Intro from './components/Intro.jsx'
 import Nav from './components/Nav.jsx'
 import Hero from './components/Hero.jsx'
@@ -8,6 +8,7 @@ import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
 import SkillBand from './components/SkillBand.jsx'
 import CtaBand from './components/CtaBand.jsx'
+import GuideLines from './components/GuideLines.jsx'
 import { profile, projects } from './data/profile.js'
 import { useReducedMotion } from './hooks/useMedia.js'
 import { isFilled } from './lib/placeholder.js'
@@ -25,6 +26,7 @@ export default function App() {
   const [timedOut, setTimedOut] = useState(false)
   // One switch pauses every looping animation on the page (WCAG 2.2.2).
   const [paused, setPaused] = useState(false)
+  const guideRef = useRef(null)
   useSmoothScroll(!reducedMotion)
 
   const onSceneReady = useCallback(() => setSceneReady(true), [])
@@ -74,11 +76,14 @@ export default function App() {
             onTogglePause={() => setPaused((v) => !v)}
             onSceneReady={onSceneReady}
           />
+          <div ref={guideRef} className="relative">
+          <GuideLines wrapRef={guideRef} />
           <Works projects={projects} paused={paused} reducedMotion={reducedMotion} />
-          <CtaBand cta={profile.cta} email={profile.email} city={profile.city} city={profile.city} paused={paused} reducedMotion={reducedMotion} />
+          <CtaBand cta={profile.cta} email={profile.email} city={profile.city} paused={paused} reducedMotion={reducedMotion} />
           <SkillBand skills={profile.skills} paused={paused} />
           <About profile={profile} paused={paused} reducedMotion={reducedMotion} />
           <Contact profile={profile} />
+          </div>
         </main>
         <Footer name={profile.name} />
       </div>

@@ -50,6 +50,8 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
       className={`relative isolate overflow-hidden lg:h-[100svh] lg:min-h-[720px] ${started ? 'is-started' : ''} ${paused ? 'is-paused' : ''}`}
     >
       <LiquidLight reducedMotion={reducedMotion} paused={paused} onReady={onSceneReady} gold={[0.56, 0.86]} />
+      {/* On phones the text sits on the light, so the lower part is dimmed to keep it readable. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(180deg,transparent_0%,rgba(0,0,0,0.55)_30%,rgba(0,0,0,0.82)_100%)] lg:hidden" />
 
       {/* Ornaments: engraved orbits, a long tilted orbit behind the name, sparkles. */}
       <div aria-hidden="true" className="fade-late pointer-events-none absolute inset-0" style={{ '--d': '900ms' }}>
@@ -115,7 +117,7 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
           <p className="label-caps mt-7 text-[0.68rem] lg:mt-[min(2.6vw,4svh)]">
             {profile.education}, <span className="whitespace-nowrap">{profile.city}</span>
           </p>
-          <p className="mt-4 max-w-[46ch] text-[0.95rem] leading-relaxed text-ash">{profile.intro}</p>
+          <p className="mt-4 max-w-[46ch] text-[0.95rem] leading-relaxed text-bone/80 lg:text-ash">{profile.intro}</p>
         </div>
 
         <div
