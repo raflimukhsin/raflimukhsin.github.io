@@ -75,7 +75,7 @@ export default function App() {
             onSceneReady={onSceneReady}
           />
           <Works projects={projects} paused={paused} reducedMotion={reducedMotion} />
-          <CtaBand cta={profile.cta} email={profile.email} paused={paused} reducedMotion={reducedMotion} />
+          <CtaBand cta={profile.cta} email={profile.email} city={profile.city} city={profile.city} paused={paused} reducedMotion={reducedMotion} />
           <SkillBand skills={profile.skills} paused={paused} />
           <About profile={profile} paused={paused} reducedMotion={reducedMotion} />
           <Contact profile={profile} />

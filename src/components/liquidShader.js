@@ -72,7 +72,7 @@ void main() {
   vec3 col = vec3(0.0);
   col += green * 1.75 * pool(wk, mix(vec2(0.46, 0.26), vec2(0.12, 0.3), port) * k + vec2(0.0, 0.03 * drift), mix(vec2(0.22, 0.26), vec2(0.3, 0.2), port));
   col += oxblood * 1.35 * pool(wk, mix(vec2(0.86, 0.42), vec2(0.96, 0.6), port) * k - vec2(0.0, 0.03 * drift), mix(vec2(0.24, 0.42), vec2(0.28, 0.22), port));
-  col += gold * 0.72 * pool(wk, (uGold + vec2(0.02 * drift, 0.0)) * k, mix(vec2(0.26, 0.3), vec2(0.3, 0.18), port));
+  col += gold * mix(0.72, 0.42, port) * pool(wk, (uGold + vec2(0.02 * drift, 0.0)) * k, mix(vec2(0.26, 0.3), vec2(0.3, 0.18), port));
   // A faint lit crest where the warp folds, so the light reads as liquid rather than fog.
   float fold = fbm(p * 1.7 + 4.0 * r);
   col += gold * smoothstep(0.62, 0.8, fold) * 0.18 * pool(wk, uGold * k, vec2(0.4, 0.45));

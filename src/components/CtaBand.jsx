@@ -16,52 +16,73 @@ function Heading({ text, accent }) {
   )
 }
 
-// Right after the work: the hero's liquid light returns, pooled in gold, and asks for the next
-// project. Engraved orbits ring the gold pool on the right.
-export default function CtaBand({ cta, email, paused, reducedMotion }) {
+// Right after the work, laid out like a poster grid: a label row on top, the heading, text and
+// button on the left, a framed window onto the liquid satin on the right as the visual hook,
+// and a footer row with the email and city.
+export default function CtaBand({ cta, email, city, paused, reducedMotion }) {
   const ref = useInView()
 
   return (
     <section
       ref={ref}
       aria-labelledby="cta-title"
-      className={`relative isolate overflow-hidden border-y border-gold/15 bg-obsidian px-5 py-24 text-bone sm:px-8 md:py-32 lg:px-20 ${paused ? 'is-paused' : ''}`}
+      className={`relative isolate overflow-hidden border-y border-gold/15 bg-obsidian px-5 py-20 text-bone sm:px-8 md:py-28 lg:px-20 ${paused ? 'is-paused' : ''}`}
     >
-      <LiquidLight paused={paused} reducedMotion={reducedMotion} gold={[0.74, 0.62]} className="-z-10 opacity-90" />
-      {/* Keeps the text side dark enough to read. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(0,0,0,0.78)_0%,rgba(0,0,0,0.35)_55%,transparent_100%)]" />
-
-      <div aria-hidden="true" className="pointer-events-none absolute right-[-45vw] bottom-[-38vw] -z-10 h-[120vw] w-[120vw] text-gold md:top-1/2 md:right-[-6%] md:bottom-auto md:h-[min(56vw,780px)] md:w-[min(56vw,780px)] md:-translate-y-1/2">
-        <Orbits className="absolute inset-0 h-full w-full" rings={[0.36, 0.6, 0.82, 1]} dashed={[2]} />
-        <div className="orbit-spin absolute inset-[20%]">
-          <span className="absolute top-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-[0_0_10px_rgba(231,184,101,0.9)]" />
-        </div>
-      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute top-1/2 left-[-10%] -z-10 h-[60%] w-[50%] -translate-y-1/2 rounded-full bg-oxblood/40 blur-[120px]" />
 
       <div className="relative mx-auto max-w-[1280px]">
+        {/* Top row */}
         <div className="flex items-center gap-4">
           <p className="label-caps shrink-0 text-gold">
             <span className="tabular-nums">(02)</span>
             <span className="ml-3">Next project</span>
           </p>
-          <span aria-hidden="true" className="h-px max-w-40 flex-1 bg-gradient-to-r from-gold/50 to-transparent" />
+          <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-gold/40 via-white/10 to-transparent" />
         </div>
-        <h2 id="cta-title" className="mt-10 overflow-hidden pb-[0.12em] md:mt-12">
-          <span className="reveal-mask block max-w-[10ch] text-[clamp(3rem,8.4vw,7.75rem)] leading-[0.98] font-extralight tracking-[-0.04em] [word-spacing:0.08em]">
-            <Heading text={cta.heading} accent={cta.accent} />
-          </span>
-        </h2>
-        <p className="mt-10 max-w-[34ch] text-base leading-relaxed text-ash md:mt-12 md:text-lg">{cta.body}</p>
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <EmailAction
-            email={email}
-            className="group inline-flex min-h-13 items-center gap-3 rounded-full bg-gold py-2 pr-2 pl-7 text-sm font-medium text-obsidian shadow-[0_10px_40px_-10px_rgba(231,184,101,0.6)] transition-colors duration-500 hover:bg-bone"
-          >
-            {cta.button}
-            <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-obsidian text-gold transition-transform duration-500 ease-glide group-hover:translate-x-1">
-              →
-            </span>
-          </EmailAction>
+
+        <div className="mt-10 grid items-stretch gap-10 md:mt-14 lg:grid-cols-12 lg:gap-12">
+          {/* Headline, description and action */}
+          <div className="flex flex-col justify-center lg:col-span-7">
+            <h2 id="cta-title" className="overflow-hidden pb-[0.12em]">
+              <span className="reveal-mask block max-w-[10ch] text-[clamp(3rem,7.6vw,7rem)] leading-[0.98] font-extralight tracking-[-0.04em] [word-spacing:0.08em]">
+                <Heading text={cta.heading} accent={cta.accent} />
+              </span>
+            </h2>
+            <p className="mt-8 max-w-[34ch] text-base leading-relaxed text-ash md:mt-10 md:text-lg">{cta.body}</p>
+            <div className="mt-10">
+              <EmailAction
+                email={email}
+                className="group inline-flex min-h-13 items-center gap-3 rounded-full bg-gold py-2 pr-2 pl-7 text-sm font-medium text-obsidian shadow-[0_10px_40px_-10px_rgba(231,184,101,0.5)] transition-colors duration-500 hover:bg-bone"
+              >
+                {cta.button}
+                <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-obsidian text-gold transition-transform duration-500 ease-glide group-hover:translate-x-1">
+                  →
+                </span>
+              </EmailAction>
+            </div>
+          </div>
+
+          {/* Visual hook: a window onto the liquid satin */}
+          <div aria-hidden="true" className="relative aspect-[4/5] overflow-hidden rounded-[28px] border border-gold/25 bg-obsidian shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)] sm:aspect-[5/4] lg:col-span-5 lg:aspect-auto lg:min-h-[480px]">
+            <LiquidLight paused={paused} reducedMotion={reducedMotion} gold={[0.55, 0.6]} />
+            <div className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[130%] -translate-x-1/2 -translate-y-1/2 text-gold">
+              <Orbits className="absolute inset-0 h-full w-full" rings={[0.34, 0.58, 0.82, 1]} dashed={[1]} />
+              <div className="orbit-spin absolute inset-[21%]">
+                <span className="absolute top-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-[0_0_10px_rgba(231,184,101,0.9)]" />
+              </div>
+            </div>
+            <span className="pointer-events-none absolute inset-3 rounded-[20px] border border-white/10" />
+            <span className="label-caps absolute top-6 left-6 text-[0.62rem] text-bone/80">Websites</span>
+            <span className="label-caps absolute right-6 bottom-6 text-[0.62rem] text-bone/80">Web applications</span>
+          </div>
+        </div>
+
+        {/* Footer row */}
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-white/10 pt-6 md:mt-20">
+          <a href={`mailto:${email}`} className="label-caps text-[0.68rem] break-all text-bone transition-colors duration-500 hover:text-white">
+            {email}
+          </a>
+          {city && <span className="label-caps text-[0.68rem]">Based in {city}</span>}
         </div>
       </div>
     </section>
