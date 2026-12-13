@@ -216,14 +216,50 @@ export default function GoldSculpture({ shape = 'ring', dark = false, paused = f
       ([e]) => {
         if (!e.isIntersecting) return
         near.disconnect()
-        idle = schedule(() => {
-          teardown = init()
-        }, { timeout: 4000 })
+        whenSettled(() => {
+          idle = schedule(() => {
+            if (!teardown) teardown = init()
+          })
+        })
       },
       { rootMargin: '300px 0px' },
     )
     near.observe(wrap)
+    // Wait until the page has loaded and gone quiet, or the reader starts interacting.
+    let settleTimer = 0
+    let settled = false
+    const settle = []
+    const fire = () => {
+      if (settled) return
+      settled = true
+      clearTimeout(settleTimer)
+      removeEventListener('pointerdown', fire)
+      removeEventListener('keydown', fire)
+      removeEventListener('wheel', fire)
+      removeEventListener('touchstart', fire)
+      settle.splice(0).forEach((cb) => cb())
+    }
+    function whenSettled(cb) {
+      if (settled) cb()
+      else settle.push(cb)
+    }
+    const afterLoad = () => {
+      settleTimer = setTimeout(fire, 3500)
+    }
+    if (document.readyState === 'complete') afterLoad()
+    else addEventListener('load', afterLoad, { once: true })
+    addEventListener('pointerdown', fire, { passive: true })
+    addEventListener('keydown', fire)
+    addEventListener('wheel', fire, { passive: true })
+    addEventListener('touchstart', fire, { passive: true })
     return () => {
+      settled = true
+      clearTimeout(settleTimer)
+      removeEventListener('load', afterLoad)
+      removeEventListener('pointerdown', fire)
+      removeEventListener('keydown', fire)
+      removeEventListener('wheel', fire)
+      removeEventListener('touchstart', fire)
       near.disconnect()
       cancel(idle)
       teardown?.()
