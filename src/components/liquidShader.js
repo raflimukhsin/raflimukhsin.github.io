@@ -89,6 +89,10 @@ void main() {
   float spec = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 14.0);
   col = col * shade + spec * (min(col, vec3(0.3)) * 1.9 + vec3(0.09, 0.085, 0.08));
 
+  // On phones the black-and-white portrait sits right on the light, so the colour is calmer there:
+  // partly desaturated and dimmer.
+  col = mix(col, vec3(dot(col, vec3(0.3, 0.55, 0.15))), 0.4 * port) * mix(1.0, 0.62, port);
+
   // The far left stays black for the portrait, the bottom fades into the page.
   col *= smoothstep(0.0, aspect < 1.0 ? 0.06 : 0.32, uv.x) * smoothstep(0.0, 0.18, uv.y);
   gl_FragColor = vec4(min(col, vec3(0.85)), 1.0);
