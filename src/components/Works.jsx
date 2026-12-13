@@ -104,7 +104,7 @@ function CardBack({ icon }) {
       <span className="card-window absolute inset-x-[14%] top-[13%] bottom-[17%] overflow-hidden rounded-t-full rounded-b-[14px] border border-gold/40">
         <span className="card-liquid absolute inset-[-25%]" />
         <span className="absolute inset-0 bg-[radial-gradient(circle_at_34%_18%,rgba(255,250,235,0.35),transparent_28%),linear-gradient(180deg,transparent_55%,rgba(0,0,0,0.55))]" />
-        <span className="absolute top-[48%] left-1/2 grid aspect-square w-[42%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-black/25 text-bone shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_12px_30px_rgba(0,0,0,0.35)] backdrop-blur-md">
+        <span className="absolute top-[48%] left-1/2 grid aspect-square w-[42%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-black/40 text-bone shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_12px_30px_rgba(0,0,0,0.35)]">
           <ProjectIcon name={icon} className="h-[46%] w-[46%]" />
         </span>
       </span>
@@ -151,10 +151,10 @@ function ProjectCard({
             />
             {/* Screenshot dissolves into the card body instead of ending on a hard edge. */}
             <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#111114] to-transparent" />
-            <span className="absolute top-3 left-3 grid h-10 w-10 place-items-center rounded-full border border-gold/45 bg-obsidian/70 text-gold backdrop-blur-sm">
+            <span className="absolute top-3 left-3 grid h-10 w-10 place-items-center rounded-full border border-gold/45 bg-obsidian/80 text-gold">
               <ProjectIcon name={project.icon} className="h-5 w-5" />
             </span>
-            <span className="label-caps absolute top-4 right-4 rounded-full bg-obsidian/60 px-2.5 py-1 text-[0.65rem] text-bone tabular-nums backdrop-blur-sm">
+            <span className="label-caps absolute top-4 right-4 rounded-full bg-obsidian/75 px-2.5 py-1 text-[0.65rem] text-bone tabular-nums">
               {String(index + 1).padStart(2, "0")}
             </span>
           </span>

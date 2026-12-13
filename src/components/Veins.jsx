@@ -29,15 +29,30 @@ function strandPath(k, height, seed) {
   return d
 }
 
+// Fades the ribbon out over the project deck so the lines never run across the cards.
+function maskAround(el) {
+  const work = document.getElementById('work')
+  if (!work) return ''
+  const top = Math.round(work.getBoundingClientRect().top - el.getBoundingClientRect().top)
+  const bottom = top + work.offsetHeight
+  if (bottom < 0 || top > el.clientHeight) return ''
+  return `linear-gradient(to bottom, #000 0, #000 ${top - 160}px, transparent ${top + 120}px, transparent ${bottom - 160}px, #000 ${bottom + 80}px, #000 100%)`
+}
+
 // A ribbon of thin lines running down the right side of the whole page, like veins, in the
-// liquid light's colours. A few strands carry small sparks of light flowing downwards.
-export default function Veins({ paused = false, className = '' }) {
+// liquid light's colours. With `flow`, a few strands carry small sparks of light flowing down;
+// only the short hero copy does this, because animating a page-tall drawing repaints all of it.
+export default function Veins({ paused = false, flow = false, className = '' }) {
   const ref = useRef(null)
   const [height, setHeight] = useState(0)
+  const [mask, setMask] = useState('')
 
   useEffect(() => {
     const el = ref.current
-    const ro = new ResizeObserver(() => setHeight(Math.round(el.clientHeight)))
+    const ro = new ResizeObserver(() => {
+      setHeight(Math.round(el.clientHeight))
+      setMask(maskAround(el))
+    })
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -51,7 +66,8 @@ export default function Veins({ paused = false, className = '' }) {
     <div
       ref={ref}
       aria-hidden="true"
-      className={`veins pointer-events-none absolute inset-y-0 right-0 w-[42vw] opacity-45 mix-blend-screen md:w-[44vw] md:opacity-100 lg:w-[36vw] ${paused ? 'is-paused' : ''} ${className}`}
+      className={`veins pointer-events-none absolute inset-y-0 right-0 w-[42vw] opacity-25 md:w-[44vw] md:opacity-40 lg:w-[36vw] ${paused ? 'is-paused' : ''} ${className}`}
+      style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
     >
       {height > 0 && (
         <svg viewBox={`0 0 ${WIDTH} ${height}`} preserveAspectRatio="none" className="h-full w-full overflow-visible">
@@ -71,6 +87,7 @@ export default function Veins({ paused = false, className = '' }) {
             ))}
           </g>
           {/* Light flowing down a few strands. */}
+          {flow && (
           <g fill="none" stroke="#f6dca3" strokeLinecap="round">
             {strands
               .filter((_, i) => i % 4 === 2)
@@ -78,6 +95,7 @@ export default function Veins({ paused = false, className = '' }) {
                 <path key={i} d={d} className="vein-flow" strokeWidth="1.6" strokeDasharray="2 220" style={{ animationDelay: `${-i * 2.3}s` }} vectorEffect="non-scaling-stroke" />
               ))}
           </g>
+          )}
         </svg>
       )}
     </div>

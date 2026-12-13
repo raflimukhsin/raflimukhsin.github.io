@@ -400,6 +400,7 @@ dialog.project-dialog[open]::backdrop {
   position: absolute;
   border-radius: 9999px;
   filter: blur(90px);
+  will-change: transform;
 }
 
 .liquid-fallback.is-animated .liquid-blob {
@@ -504,7 +505,6 @@ dialog.project-dialog[open]::backdrop {
 
 /* ---------- Veins: sparks of light flowing down the strands ---------- */
 .vein-flow {
-  filter: drop-shadow(0 0 3px rgba(246, 220, 163, 0.9));
   animation: vein-flow 9s linear infinite;
 }
 

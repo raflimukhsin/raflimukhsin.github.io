@@ -42,7 +42,7 @@ export default function Nav({ name }) {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-500 ${
         scrolled && !open
-          ? 'bg-obsidian/60 backdrop-blur-xl'
+          ? 'bg-obsidian/90'
           : 'bg-transparent'
       }`}
     >
