@@ -168,7 +168,7 @@
 
 .skill-outline {
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--color-gold);
+  -webkit-text-stroke: 1px var(--color-gold);
 }
 
 .scribble path {

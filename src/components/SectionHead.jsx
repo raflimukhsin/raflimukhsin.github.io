@@ -26,7 +26,7 @@ export default function SectionHead({ index, label, title, id, aside, tone = 'li
       ) : (
         <h2 id={id} className="mt-8 overflow-hidden pb-[0.12em] md:mt-10">
           <span
-            className={`reveal-mask block text-[clamp(3rem,10.4vw,9.5rem)] leading-[0.95] font-extralight tracking-[-0.04em] ${dark ? 'text-obsidian' : 'text-bone'}`}
+            className={`reveal-mask block text-[clamp(3rem,10.4vw,9.5rem)] leading-[0.95] font-extralight tracking-[-0.04em] [word-spacing:0.08em] ${dark ? 'text-obsidian' : 'text-bone'}`}
           >
             {title}
           </span>

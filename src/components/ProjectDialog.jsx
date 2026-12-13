@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import ProjectCover from './ProjectCover.jsx'
 import { isFilled } from '../lib/placeholder.js'
+import { startScroll, stopScroll } from '../hooks/useSmoothScroll.js'
 
 export default function ProjectDialog({ project, index, onClose }) {
   const ref = useRef(null)
@@ -8,8 +9,12 @@ export default function ProjectDialog({ project, index, onClose }) {
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (project && !dialog.open) dialog.showModal()
+    if (project && !dialog.open) {
+      dialog.showModal()
+      stopScroll()
+    }
     if (!project && dialog.open) dialog.close()
+    if (!project) startScroll()
   }, [project])
 
   const meta = project ? [String(index + 1).padStart(2, '0'), project.year].filter(isFilled) : []
@@ -22,7 +27,7 @@ export default function ProjectDialog({ project, index, onClose }) {
         if (e.target === ref.current) onClose()
       }}
       aria-labelledby="dialog-title"
-      className="project-dialog m-auto max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-[1.25rem] border border-white/10 bg-onyx p-0 text-bone backdrop:bg-obsidian/75 backdrop:backdrop-blur-md"
+      className="project-dialog m-auto max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto border border-white/12 bg-onyx p-0 text-bone backdrop:bg-obsidian/75 backdrop:backdrop-blur-md"
     >
       {project && (
         <article>
@@ -39,8 +44,8 @@ export default function ProjectDialog({ project, index, onClose }) {
           <div className="p-5 md:p-8">
             <div className="mb-5 flex items-start justify-between gap-6">
               <div>
-                <p className="mb-2 text-sm text-gold tabular-nums">{meta.join(' · ')}</p>
-                <h3 id="dialog-title" className="wide text-xl leading-tight font-bold text-balance md:text-[1.75rem]">
+                <p className="label-caps mb-3 text-gold tabular-nums">{meta.join(' · ')}</p>
+                <h3 id="dialog-title" className="text-2xl leading-tight font-extralight tracking-[-0.02em] text-balance md:text-[2.25rem]">
                   {project.title}
                 </h3>
               </div>
@@ -82,7 +87,7 @@ export default function ProjectDialog({ project, index, onClose }) {
                 href={project.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-12 items-center rounded-full bg-gold px-7 text-sm font-semibold text-obsidian transition-colors hover:bg-bone active:scale-95"
+                className="inline-flex min-h-12 items-center rounded-full bg-bone px-8 text-sm font-medium text-obsidian transition-colors duration-500 hover:bg-gold active:scale-95"
               >
                 {project.url.includes('github.com') ? 'View on GitHub' : 'Open project'}
                 <span className="sr-only"> (opens in a new tab)</span>
