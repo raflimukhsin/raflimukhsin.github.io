@@ -1,39 +1,43 @@
 @import "tailwindcss";
 
 /*
-  Palette: obsidian (surface), bone (text), gold (the one light source).
-  Gold is the only accent: it marks what is lit, i.e. what deserves attention.
+  Palette: black (surface), bone (text), gold (the one light source).
+  Oxblood and deep green only appear inside the liquid light, never as UI colour.
 */
 @theme {
-  --color-obsidian: #07070a;
+  --color-obsidian: #000000;
   --color-onyx: #0e0e12;
   --color-graphite: #1b1b21;
   --color-bone: #ece7dd;
   --color-ash: #9a958c;
   --color-dim: #7d7972;
+  --color-unlit: #3a3a3a;
   --color-gold: #e7b865;
   --color-gold-deep: #b8873a;
+  --color-oxblood: #5a1418;
+  --color-green-deep: #12382c;
 
-  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
 
   --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glide: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-/* Archivo's width axis: the expanded cut is the "engineered" half of the type voice. */
-@utility wide {
-  font-stretch: 125%;
-}
-
-@utility narrow {
-  font-stretch: 80%;
+/* Small running labels in capitals: the editorial voice of the page. */
+@utility label-caps {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ash);
 }
 
 @layer base {
   html {
     background: var(--color-obsidian);
     color-scheme: dark;
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -406,10 +410,6 @@ dialog.project-dialog[open]::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {
