@@ -40,6 +40,8 @@ export const profile = {
   aboutHighlight: 'Universitas Ahmad Dahlan',
   cta: {
     heading: 'Have a project in mind?',
+    // Set in the gold italic serif inside the heading.
+    accent: 'project',
     body: 'I build websites and web applications, from the first screen to a working product.',
     button: 'Start a conversation',
   },

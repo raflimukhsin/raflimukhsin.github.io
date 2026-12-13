@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import SectionHead from "./SectionHead.jsx";
 import Ambient from "./Ambient.jsx";
-import GoldSculpture from "./GoldSculpture.jsx";
 import Orbits from "./Orbits.jsx";
 import ProjectCover from "./ProjectCover.jsx";
 import ProjectDialog from "./ProjectDialog.jsx";
@@ -96,29 +95,22 @@ function ProjectIcon({ name, className = "" }) {
   );
 }
 
-// Shared back of every card, like a deck lying face down: an arched window of engraved rings
-// around a gold ringed planet, with the owner's initials as corner indices.
+// Shared back of every card, like a deck lying face down: an arched window onto the liquid
+// light, with the owner's monogram in the italic serif floating on it.
 function CardBack({ initials }) {
   return (
-    <span aria-hidden="true" className="flip-side flip-back absolute inset-0 overflow-hidden rounded-[22px] border border-gold/55 bg-[radial-gradient(120%_80%_at_50%_0%,#1a1710_0%,#0b0b0e_60%)]">
-      <span className="absolute inset-[4.5%] rounded-[16px] border border-gold/25" />
-      <span className="absolute inset-x-[16%] top-[15%] bottom-[15%] rounded-t-full rounded-b-[14px] border border-gold/35 bg-[radial-gradient(circle_at_50%_45%,rgba(231,184,101,0.12),transparent_70%)]" />
-      <svg viewBox="0 0 200 200" className="absolute top-[52%] left-1/2 w-[62%] -translate-x-1/2 -translate-y-1/2 text-white">
-        <defs>
-          <radialGradient id="card-planet" cx="38%" cy="32%" r="70%">
-            <stop offset="0%" stopColor="#f6dca3" />
-            <stop offset="55%" stopColor="#c9973f" />
-            <stop offset="100%" stopColor="#6b4a17" />
-          </radialGradient>
-        </defs>
-        {[92, 70, 48].map((r, i) => (
-          <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="0.6" strokeDasharray={i === 1 ? "1.5 4" : undefined} />
-        ))}
-        <circle cx="100" cy="100" r="19" fill="url(#card-planet)" />
-        <ellipse cx="100" cy="100" rx="36" ry="8.5" fill="none" stroke="#e7b865" strokeWidth="1.2" transform="rotate(-8 100 100)" />
-      </svg>
-      <span className="label-caps absolute top-[8%] left-[9%] text-[0.65rem] tracking-[0.3em] text-gold">{initials}</span>
-      <span className="label-caps absolute right-[9%] bottom-[8%] rotate-180 text-[0.65rem] tracking-[0.3em] text-gold">{initials}</span>
+    <span aria-hidden="true" className="flip-side flip-back absolute inset-0 overflow-hidden rounded-[22px] border border-gold/45 bg-[linear-gradient(165deg,#17161a_0%,#0b0b0e_70%)]">
+      <span className="absolute inset-[4.5%] rounded-[16px] border border-gold/20" />
+      <span className="card-window absolute inset-x-[14%] top-[13%] bottom-[17%] overflow-hidden rounded-t-full rounded-b-[14px] border border-gold/40">
+        <span className="card-liquid absolute inset-[-25%]" />
+        <span className="absolute inset-0 bg-[radial-gradient(circle_at_34%_18%,rgba(255,250,235,0.35),transparent_28%),linear-gradient(180deg,transparent_55%,rgba(0,0,0,0.55))]" />
+        <span className="absolute inset-x-0 top-[46%] flex -translate-y-1/2 justify-center font-serif text-[clamp(3.5rem,9vw,5.5rem)] leading-none text-bone/95 italic drop-shadow-[0_4px_18px_rgba(0,0,0,0.45)]">
+          {initials}
+        </span>
+      </span>
+      <span className="label-caps absolute inset-x-0 bottom-[7.5%] text-center text-[0.6rem] tracking-[0.4em] text-gold/80">Portfolio</span>
+      <span className="label-caps absolute top-[6.5%] left-[8%] text-[0.6rem] tracking-[0.3em] text-gold">{initials}</span>
+      <span className="label-caps absolute top-[6.5%] right-[8%] text-[0.6rem] tracking-[0.3em] text-gold">{initials}</span>
     </span>
   );
 }
@@ -150,7 +142,7 @@ function ProjectCard({
           tabIndex={interactive ? 0 : -1}
           aria-hidden={!interactive}
           aria-haspopup="dialog"
-          className="flip-side group relative flex h-full w-full flex-col overflow-hidden rounded-[22px] border border-white/12 bg-[linear-gradient(165deg,#17161a_0%,#0b0b0e_70%)] p-[3.5%] text-left transition-colors duration-500 hover:border-gold/70 focus-visible:border-gold"
+          className="flip-side group relative flex h-full w-full flex-col overflow-hidden rounded-[22px] border border-white/12 bg-[linear-gradient(165deg,#17161a_0%,#0b0b0e_70%)] p-[3.5%] text-left transition-colors duration-500 hover:border-white/70 focus-visible:border-white/80"
         >
           <span className="relative block h-[43%] shrink-0 overflow-hidden rounded-[16px] border border-white/8">
             <ProjectCover
@@ -182,7 +174,7 @@ function ProjectCard({
               ))}
             </span>
             <span className="mt-auto pt-4">
-              <span className="inline-flex min-h-10 items-center gap-2 rounded-full border border-bone/40 px-5 text-sm text-bone transition-colors duration-500 group-hover:border-gold group-hover:text-gold">
+              <span className="inline-flex min-h-10 items-center gap-2 rounded-full border border-bone/40 px-5 text-sm text-bone transition-colors duration-500 group-hover:border-white/70 group-hover:text-white">
                 View project <span aria-hidden="true">→</span>
               </span>
             </span>
@@ -236,7 +228,7 @@ export default function Works({ projects, ownerName = "", paused = false, reduce
           ["bg-oxblood", "70%", "30%", "40%"],
         ]}
       />
-      {/* Orbits ringed around the deck, and the guiding star beside the title. */}
+      {/* Orbits ringed around the deck. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <Orbits
           className="absolute top-[62%] left-1/2 h-[min(150vw,1000px)] w-[min(150vw,1000px)] -translate-x-1/2 -translate-y-1/2 text-gold opacity-70"
@@ -244,12 +236,6 @@ export default function Works({ projects, ownerName = "", paused = false, reduce
           dashed={[1]}
         />
       </div>
-      <GoldSculpture
-        shape="ring"
-        paused={paused}
-        reducedMotion={reducedMotion}
-        className="absolute top-[7%] right-[6%] h-28 w-28 md:top-[10%] md:right-[11%] md:h-44 md:w-44"
-      />
       <div className="relative mx-auto max-w-[1280px]">
         <SectionHead
           index="01"
@@ -316,7 +302,7 @@ export default function Works({ projects, ownerName = "", paused = false, reduce
                 type="button"
                 aria-expanded={spread}
                 onClick={() => setSpread((v) => !v)}
-                className="inline-flex min-h-12 items-center rounded-full border border-bone/40 px-8 text-sm font-medium text-bone transition-colors duration-500 hover:border-gold hover:text-gold active:scale-95"
+                className="inline-flex min-h-12 items-center rounded-full border border-bone/40 px-8 text-sm font-medium text-bone transition-colors duration-500 hover:border-white/70 hover:text-white active:scale-95"
               >
                 {spread
                   ? "Stack them back"

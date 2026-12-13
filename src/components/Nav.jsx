@@ -52,7 +52,7 @@ export default function Nav({ name }) {
       >
         <a
           href="#top"
-          className="label-caps relative z-[51] -ml-2 inline-flex min-h-11 items-center px-2 text-bone transition-colors hover:text-gold"
+          className="label-caps relative z-[51] -ml-2 inline-flex min-h-11 items-center px-2 text-bone transition-colors hover:text-white"
           onClick={() => setOpen(false)}
         >
           {name.replace(/^[A-Z]\.\s+/, '')}
@@ -63,7 +63,7 @@ export default function Nav({ name }) {
             <li key={link.href}>
               <a
                 href={link.href}
-                className="label-caps inline-flex min-h-11 items-center px-3 text-bone transition-colors hover:text-gold active:text-gold"
+                className="label-caps inline-flex min-h-11 items-center px-3 text-bone transition-colors hover:text-white active:text-gold"
               >
                 {link.label}
               </a>

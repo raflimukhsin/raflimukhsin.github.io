@@ -53,7 +53,7 @@ export default function ProjectDialog({ project, index, onClose }) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close project details"
-                className="-mt-1 -mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 transition-colors hover:border-gold hover:text-gold active:scale-95"
+                className="-mt-1 -mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 transition-colors hover:border-white/70 hover:text-white active:scale-95"
               >
                 <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <path d="M3 3l10 10M13 3L3 13" />
@@ -87,7 +87,7 @@ export default function ProjectDialog({ project, index, onClose }) {
                 href={project.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-12 items-center rounded-full bg-bone px-8 text-sm font-medium text-obsidian transition-colors duration-500 hover:bg-gold active:scale-95"
+                className="inline-flex min-h-12 items-center rounded-full bg-bone px-8 text-sm font-medium text-obsidian transition-colors duration-500 hover:bg-white active:scale-95"
               >
                 {project.url.includes('github.com') ? 'View on GitHub' : 'Open project'}
                 <span className="sr-only"> (opens in a new tab)</span>

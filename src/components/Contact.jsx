@@ -35,7 +35,7 @@ function CopyEmail({ email }) {
         type="button"
         onClick={copy}
         disabled={!filled}
-        className="inline-flex min-h-12 items-center rounded-full bg-bone px-8 text-sm font-medium text-obsidian transition-colors duration-500 hover:bg-gold active:scale-95 disabled:opacity-50 disabled:hover:bg-bone"
+        className="inline-flex min-h-12 items-center rounded-full bg-bone px-8 text-sm font-medium text-obsidian transition-colors duration-500 hover:bg-white active:scale-95 disabled:opacity-50 disabled:hover:bg-bone"
       >
         {label}
       </button>
@@ -60,7 +60,7 @@ export default function Contact({ profile }) {
           <div className="lg:col-span-6">
             <EmailAction
               email={profile.email}
-              className="group relative inline-block max-w-full pb-3 text-[clamp(1.35rem,3.05vw,2.75rem)] leading-tight font-extralight tracking-[-0.02em] break-all text-bone transition-colors duration-500 hover:text-gold sm:break-normal"
+              className="group relative inline-block max-w-full pb-3 text-[clamp(1.35rem,3.05vw,2.75rem)] leading-tight font-extralight tracking-[-0.02em] break-all text-bone transition-colors duration-500 hover:text-white sm:break-normal"
             >
               {profile.email}
               <Scribble className="bottom-0 text-gold" />
@@ -80,10 +80,10 @@ export default function Contact({ profile }) {
                       href={s.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="group flex min-h-14 items-center justify-between gap-4 py-3 text-base text-bone transition-colors duration-500 hover:text-gold"
+                      className="group flex min-h-14 items-center justify-between gap-4 py-3 text-base text-bone transition-colors duration-500 hover:text-white"
                     >
                       {s.label}
-                      <span className="flex items-center gap-3 text-sm text-ash transition-colors duration-500 group-hover:text-gold">
+                      <span className="flex items-center gap-3 text-sm text-ash transition-colors duration-500 group-hover:text-white">
                         {s.handle}
                         <span aria-hidden="true" className="transition-transform duration-500 ease-glide group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                           ↗

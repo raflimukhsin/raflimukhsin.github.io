@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import LiquidLight from './LiquidLight.jsx'
 import EmailAction from './EmailAction.jsx'
-import GoldSculpture from './GoldSculpture.jsx'
 import Orbits from './Orbits.jsx'
 
 function SplitName({ text }) {
@@ -52,7 +51,7 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
     >
       <LiquidLight reducedMotion={reducedMotion} paused={paused} onReady={onSceneReady} gold={[0.56, 0.86]} />
 
-      {/* Ornaments: orbits around the gold star, a long tilted orbit behind the name, sparkles. */}
+      {/* Ornaments: engraved orbits, a long tilted orbit behind the name, sparkles. */}
       <div aria-hidden="true" className="fade-late pointer-events-none absolute inset-0" style={{ '--d': '900ms' }}>
         <div className="absolute top-[6%] right-[-22%] h-[70vw] w-[70vw] max-w-[420px] max-h-[420px] text-gold sm:right-[-6%] lg:top-[45.5%] lg:right-auto lg:left-[83.3%] lg:h-[min(29vw,46svh)] lg:max-h-none lg:w-[min(29vw,46svh)] lg:max-w-none lg:-translate-x-1/2 lg:-translate-y-1/2">
           <Orbits className="absolute inset-0 h-full w-full" rings={[0.34, 0.67, 1]} dashed={[1]} />
@@ -60,14 +59,6 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
           <div className="orbit-spin absolute inset-[16.5%]">
             <span className="absolute top-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-[0_0_10px_rgba(231,184,101,0.9)]" />
           </div>
-          <span className="absolute top-1/2 left-1/2 h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(231,184,101,0.28),transparent)] blur-xl" />
-          <GoldSculpture
-            shape="planet"
-            paused={paused}
-            reducedMotion={reducedMotion}
-            drift={0}
-            className="absolute top-1/2 left-1/2 h-[52%] w-[52%] -translate-x-1/2 -translate-y-1/2"
-          />
         </div>
         <svg viewBox="0 0 1000 200" preserveAspectRatio="none" className="absolute top-[40%] left-[24%] hidden h-[24%] w-[80%] -rotate-[5deg] text-gold lg:block" fill="none">
           <ellipse cx="500" cy="100" rx="498" ry="98" stroke="currentColor" strokeOpacity="0.22" vectorEffect="non-scaling-stroke" />
@@ -136,7 +127,7 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
               type="button"
               aria-pressed={paused}
               onClick={onTogglePause}
-              className="order-last inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-xs text-ash transition-colors hover:text-gold lg:order-first lg:mr-3"
+              className="order-last inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-xs text-ash transition-colors hover:text-white lg:order-first lg:mr-3"
             >
               <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3" fill="currentColor">
                 {paused ? <path d="M3 1.5v9l7.5-4.5z" /> : <path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" />}
@@ -146,13 +137,13 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
           )}
           <a
             href="#work"
-            className="inline-flex min-h-12 items-center rounded-full bg-bone px-8 text-sm font-medium text-obsidian transition-colors duration-500 hover:bg-gold"
+            className="inline-flex min-h-12 items-center rounded-full bg-bone px-8 text-sm font-medium text-obsidian transition-colors duration-500 hover:bg-white"
           >
             See my work
           </a>
           <EmailAction
             email={profile.email}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-bone/40 px-8 text-sm font-medium text-bone transition-colors duration-500 hover:border-gold hover:text-gold"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-bone/40 px-8 text-sm font-medium text-bone transition-colors duration-500 hover:border-white/70 hover:text-white"
           >
             Email me <span aria-hidden="true">→</span>
           </EmailAction>

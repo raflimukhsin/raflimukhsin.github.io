@@ -5,7 +5,7 @@ export default function Footer({ name }) {
         <p className="label-caps">
           © {new Date().getFullYear()} {name}
         </p>
-        <a href="#top" className="label-caps -mx-2 inline-flex min-h-11 items-center px-2 text-bone transition-colors hover:text-gold">
+        <a href="#top" className="label-caps -mx-2 inline-flex min-h-11 items-center px-2 text-bone transition-colors hover:text-white">
           Back to top <span aria-hidden="true" className="ml-2">↑</span>
         </a>
       </div>
