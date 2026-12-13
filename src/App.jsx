@@ -58,12 +58,13 @@ export default function App() {
       <Intro done={started} name={profile.name} />
       <Nav name={profile.name} />
       <div className="relative isolate">
-        {/* A low horizon of light rising from the very bottom of the page, behind the contact block
-            and the footer alike, so the page ends where the hero began: at the gold source. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[min(900px,140vh)] bg-[radial-gradient(ellipse_65%_60%_at_50%_100%,rgba(231,184,101,0.17),rgba(231,184,101,0.05)_45%,transparent_75%)]"
-        />
+        {/* The liquid light rises again at the very bottom, behind the contact block and the footer,
+            so the page ends where the hero began. */}
+        <div aria-hidden="true" className={`liquid-horizon pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[min(720px,110vh)] overflow-hidden ${paused || reducedMotion ? '' : 'is-animated'}`}>
+          <span className="liquid-blob bg-green-deep" style={{ left: '-10%', bottom: '-30%', width: '45vw', height: '34vw' }} />
+          <span className="liquid-blob bg-gold/35" style={{ left: '28%', bottom: '-28%', width: '44vw', height: '34vw' }} />
+          <span className="liquid-blob bg-oxblood" style={{ right: '-8%', bottom: '-30%', width: '40vw', height: '36vw' }} />
+        </div>
         <main>
           <Hero
             profile={profile}
@@ -77,7 +78,7 @@ export default function App() {
           <CtaBand cta={profile.cta} email={profile.email} paused={paused} reducedMotion={reducedMotion} />
           <SkillBand skills={profile.skills} paused={paused} />
           <About profile={profile} />
-          <Contact profile={profile} paused={paused} reducedMotion={reducedMotion} />
+          <Contact profile={profile} />
         </main>
         <Footer name={profile.name} />
       </div>

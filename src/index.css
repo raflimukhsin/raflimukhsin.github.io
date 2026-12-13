@@ -482,3 +482,12 @@ dialog.project-dialog[open]::backdrop {
 .lit-word.is-lit {
   color: var(--color-bone);
 }
+
+.liquid-horizon.is-animated .liquid-blob {
+  animation: liquid-drift 40s ease-in-out infinite alternate;
+}
+
+.liquid-horizon.is-animated .liquid-blob:nth-child(2) {
+  animation-duration: 52s;
+  animation-direction: alternate-reverse;
+}
