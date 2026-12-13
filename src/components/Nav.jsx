@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { startScroll, stopScroll } from '../hooks/useSmoothScroll.js'
 
 const LINKS = [
   { href: '#work', label: 'Work', index: '01' },
@@ -23,6 +24,7 @@ export default function Nav({ name }) {
     if (!open) return
     const toggle = toggleRef.current
     document.body.style.overflow = 'hidden'
+    stopScroll()
     firstLinkRef.current?.focus()
     const onKey = (e) => {
       if (e.key === 'Escape') setOpen(false)
@@ -30,6 +32,7 @@ export default function Nav({ name }) {
     window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = ''
+      startScroll()
       window.removeEventListener('keydown', onKey)
       toggle?.focus()
     }
@@ -37,34 +40,31 @@ export default function Nav({ name }) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-500 ${
         scrolled && !open
-          ? 'border-b border-white/[0.06] bg-obsidian/70 backdrop-blur-xl'
-          : 'border-b border-transparent'
+          ? 'bg-obsidian/60 backdrop-blur-xl'
+          : 'bg-transparent'
       }`}
     >
       <nav
         aria-label="Main navigation"
-        className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-8 md:h-20 lg:px-12"
+        className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 sm:px-8 md:h-20 lg:px-[3.9%]"
       >
         <a
           href="#top"
-          className="wide relative z-[51] -ml-2 inline-flex min-h-11 items-center px-2 text-sm font-semibold tracking-[0.08em] text-bone transition-colors hover:text-gold"
+          className="label-caps relative z-[51] -ml-2 inline-flex min-h-11 items-center px-2 text-bone transition-colors hover:text-gold"
           onClick={() => setOpen(false)}
         >
-          {name}
+          {name.replace(/^[A-Z]\.\s+/, '')}
         </a>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-2 md:flex">
           {LINKS.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
-                className="group inline-flex min-h-11 items-center gap-2 px-4 text-sm text-ash transition-colors hover:text-bone active:text-gold"
+                className="label-caps inline-flex min-h-11 items-center px-3 text-bone transition-colors hover:text-gold active:text-gold"
               >
-                <span className="text-[0.7rem] text-gold/80 tabular-nums transition-colors group-hover:text-gold">
-                  {link.index}
-                </span>
                 {link.label}
               </a>
             </li>
@@ -108,10 +108,10 @@ export default function Nav({ name }) {
                 ref={i === 0 ? firstLinkRef : undefined}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="wide flex min-h-11 items-baseline justify-between py-5 text-4xl font-bold text-bone transition-colors active:text-gold"
+                className="flex min-h-11 items-baseline justify-between py-5 text-5xl font-extralight tracking-[-0.03em] text-bone transition-colors active:text-gold"
               >
                 {link.label}
-                <span className="text-sm font-normal text-gold tabular-nums">{link.index}</span>
+                <span className="label-caps text-gold tabular-nums">({link.index})</span>
               </a>
             </li>
           ))}
