@@ -14,8 +14,11 @@ function focusTarget(target) {
 }
 
 // Scrolls to an in-page anchor and moves keyboard focus there, with or without Lenis.
+// Ids such as "2026-work" are not valid CSS selectors, so look them up by id.
+const byHash = (hash) => document.getElementById(decodeURIComponent(hash.slice(1)))
+
 export function scrollToHash(hash) {
-  const target = hash === '#top' || hash === '#' ? document.getElementById('top') : document.querySelector(hash)
+  const target = hash === '#top' || hash === '#' ? document.getElementById('top') : byHash(hash)
   if (!target) return
   if (lenis) {
     // The CSS scroll-margin-top on [id] already clears the fixed nav; Lenis honours it.
@@ -43,7 +46,7 @@ export function useSmoothScroll(enabled) {
       const link = e.target.closest('a[href^="#"]')
       if (!link) return
       const hash = link.getAttribute('href')
-      if (hash.length > 1 && !document.querySelector(hash)) return
+      if (hash.length > 1 && !byHash(hash)) return
       e.preventDefault()
       scrollToHash(hash.length > 1 ? hash : '#top')
     }

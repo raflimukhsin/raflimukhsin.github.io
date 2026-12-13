@@ -100,7 +100,7 @@ function ProjectIcon({ name, className = "" }) {
 // around a gold ringed planet, with the owner's initials as corner indices.
 function CardBack({ initials }) {
   return (
-    <span className="flip-side flip-back absolute inset-0 overflow-hidden rounded-[22px] border border-gold/55 bg-[radial-gradient(120%_80%_at_50%_0%,#1a1710_0%,#0b0b0e_60%)]">
+    <span aria-hidden="true" className="flip-side flip-back absolute inset-0 overflow-hidden rounded-[22px] border border-gold/55 bg-[radial-gradient(120%_80%_at_50%_0%,#1a1710_0%,#0b0b0e_60%)]">
       <span className="absolute inset-[4.5%] rounded-[16px] border border-gold/25" />
       <span className="absolute inset-x-[16%] top-[15%] bottom-[15%] rounded-t-full rounded-b-[14px] border border-gold/35 bg-[radial-gradient(circle_at_50%_45%,rgba(231,184,101,0.12),transparent_70%)]" />
       <svg viewBox="0 0 200 200" className="absolute top-[52%] left-1/2 w-[62%] -translate-x-1/2 -translate-y-1/2 text-white">
@@ -324,7 +324,7 @@ export default function Works({ projects, ownerName = "", paused = false, reduce
               </button>
               <p className="text-sm text-dim">
                 {spread
-                  ? "Click a card to turn it over."
+                  ? "Click a card to read about the project."
                   : "Click the deck to deal the cards."}
               </p>
             </div>

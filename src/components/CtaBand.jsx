@@ -1,10 +1,11 @@
 import EmailAction from './EmailAction.jsx'
 import GoldSculpture from './GoldSculpture.jsx'
 import Orbits from './Orbits.jsx'
+import Ambient from './Ambient.jsx'
 import { useInView } from '../hooks/useInView.js'
 
-// The one loud moment on the page: right after the work, a full-width field of gold asks for the
-// next project. Engraved orbits and a lacquered black planet tie it to the hero's star.
+// Right after the work, a dark band lit by a pool of molten gold asks for the next project.
+// Engraved orbits and a gold planet tie it to the hero.
 export default function CtaBand({ cta, email, paused, reducedMotion }) {
   const ref = useInView()
 
@@ -12,13 +13,20 @@ export default function CtaBand({ cta, email, paused, reducedMotion }) {
     <section
       ref={ref}
       aria-labelledby="cta-title"
-      className="relative overflow-hidden bg-[linear-gradient(115deg,#efc87e_0%,#e7b865_45%,#d9a552_100%)] px-5 py-20 text-obsidian sm:px-8 max-md:pb-[58vw] md:py-28 lg:px-20"
+      className="relative isolate overflow-hidden border-y border-gold/20 bg-obsidian px-5 py-20 text-bone sm:px-8 max-md:pb-[58vw] md:py-28 lg:px-20"
     >
+      <Ambient
+        animated={!paused && !reducedMotion}
+        pools={[
+          ['bg-gold/70', '52%', '-10%', 'max(55vw, 360px)'],
+          ['bg-oxblood', '-15%', '45%', 'max(40vw, 300px)'],
+          ['bg-green-deep', '25%', '70%', 'max(35vw, 260px)'],
+        ]}
+      />
       <div aria-hidden="true" className="pointer-events-none absolute right-[-35vw] bottom-[-50vw] h-[150vw] w-[150vw] md:top-1/2 md:right-[-8%] md:bottom-auto md:-translate-y-1/2 md:h-[min(62vw,860px)] md:w-[min(62vw,860px)]">
-        <Orbits className="absolute inset-0 h-full w-full text-obsidian" rings={[0.28, 0.47, 0.66, 0.84, 1]} />
+        <Orbits className="absolute inset-0 h-full w-full text-gold" rings={[0.28, 0.47, 0.66, 0.84, 1]} />
         <GoldSculpture
           shape="planet"
-          dark
           paused={paused}
           reducedMotion={reducedMotion}
           drift={24}
@@ -27,7 +35,7 @@ export default function CtaBand({ cta, email, paused, reducedMotion }) {
       </div>
 
       <div className="relative mx-auto max-w-[1280px]">
-        <p className="label-caps text-obsidian/70">
+        <p className="label-caps text-gold">
           <span className="tabular-nums">(02)</span>
           <span className="ml-3">Next project</span>
         </p>
@@ -36,10 +44,10 @@ export default function CtaBand({ cta, email, paused, reducedMotion }) {
             {cta.heading}
           </span>
         </h2>
-        <p className="mt-8 max-w-[38ch] text-base leading-relaxed text-obsidian/80 md:text-lg">{cta.body}</p>
+        <p className="mt-8 max-w-[38ch] text-base leading-relaxed text-ash md:text-lg">{cta.body}</p>
         <EmailAction
           email={email}
-          className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-obsidian px-8 text-sm font-medium text-gold transition-colors duration-500 hover:bg-onyx hover:text-bone"
+          className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-gold px-8 text-sm font-medium text-obsidian transition-colors duration-500 hover:bg-bone"
         >
           {cta.button} <span aria-hidden="true">→</span>
         </EmailAction>

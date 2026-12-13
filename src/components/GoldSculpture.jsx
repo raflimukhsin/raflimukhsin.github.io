@@ -218,7 +218,7 @@ export default function GoldSculpture({ shape = 'ring', dark = false, paused = f
         near.disconnect()
         idle = schedule(() => {
           teardown = init()
-        }, { timeout: 1500 })
+        }, { timeout: 4000 })
       },
       { rootMargin: '300px 0px' },
     )

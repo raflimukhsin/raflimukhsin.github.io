@@ -20,7 +20,7 @@ export default function ProjectDialog({ project, index, onClose }) {
   const meta = project ? [String(index + 1).padStart(2, '0'), project.year].filter(isFilled) : []
 
   return (
-    <dialog
+    <dialog data-lenis-prevent
       ref={ref}
       onClose={onClose}
       onClick={(e) => {
