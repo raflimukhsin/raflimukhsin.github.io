@@ -13,7 +13,7 @@ const STACK_ROT = [-6, 4, -2.5, 7, -8, 2];
 function cardSize(width) {
   if (width < 640) {
     const w = Math.min(width - 56, 320);
-    return { w, h: Math.round(w * 1.3) };
+    return { w, h: Math.round(w * 1.55) };
   }
   const w = Math.min(340, Math.max(230, (width - GAP * 3) / 3.4));
   return { w, h: Math.round(w * 1.45) };
@@ -96,21 +96,16 @@ function ProjectIcon({ name, className = "" }) {
 }
 
 // Shared back of every card, like a deck lying face down: an arched window onto the liquid
-// light, with the owner's monogram in the italic serif floating on it.
-function CardBack({ initials }) {
+// light, moving slowly on hover.
+function CardBack() {
   return (
     <span aria-hidden="true" className="flip-side flip-back absolute inset-0 overflow-hidden rounded-[22px] border border-gold/45 bg-[linear-gradient(165deg,#17161a_0%,#0b0b0e_70%)]">
       <span className="absolute inset-[4.5%] rounded-[16px] border border-gold/20" />
       <span className="card-window absolute inset-x-[14%] top-[13%] bottom-[17%] overflow-hidden rounded-t-full rounded-b-[14px] border border-gold/40">
         <span className="card-liquid absolute inset-[-25%]" />
         <span className="absolute inset-0 bg-[radial-gradient(circle_at_34%_18%,rgba(255,250,235,0.35),transparent_28%),linear-gradient(180deg,transparent_55%,rgba(0,0,0,0.55))]" />
-        <span className="absolute inset-x-0 top-[46%] flex -translate-y-1/2 justify-center font-serif text-[clamp(3.5rem,9vw,5.5rem)] leading-none text-bone/95 italic drop-shadow-[0_4px_18px_rgba(0,0,0,0.45)]">
-          {initials}
-        </span>
       </span>
       <span className="label-caps absolute inset-x-0 bottom-[7.5%] text-center text-[0.6rem] tracking-[0.4em] text-gold/80">Portfolio</span>
-      <span className="label-caps absolute top-[6.5%] left-[8%] text-[0.6rem] tracking-[0.3em] text-gold">{initials}</span>
-      <span className="label-caps absolute top-[6.5%] right-[8%] text-[0.6rem] tracking-[0.3em] text-gold">{initials}</span>
     </span>
   );
 }
@@ -121,7 +116,6 @@ function ProjectCard({
   interactive,
   faceDown,
   flipDelay,
-  initials,
   onOpen,
 }) {
   const meta = [project.year, project.role].filter(isFilled);
@@ -180,19 +174,13 @@ function ProjectCard({
             </span>
           </span>
         </button>
-        <CardBack initials={initials} />
+        <CardBack />
       </div>
     </TiltCard>
   );
 }
 
-export default function Works({ projects, ownerName = "", paused = false, reducedMotion = false }) {
-  const initials = ownerName
-    .split(/[\s.]+/)
-    .filter(Boolean)
-    .slice(-2)
-    .map((w) => w[0].toUpperCase())
-    .join("");
+export default function Works({ projects, paused = false, reducedMotion = false }) {
   const containerRef = useRef(null);
   const toggleRef = useRef(null);
   const [width, setWidth] = useState(0);
@@ -218,7 +206,7 @@ export default function Works({ projects, ownerName = "", paused = false, reduce
     <section
       id="work"
       aria-labelledby="work-title"
-      className={`relative isolate overflow-x-clip px-5 py-24 sm:px-8 md:py-32 lg:px-20 ${paused ? "is-paused" : ""}`}
+      className={`relative isolate overflow-x-clip px-5 pt-12 pb-24 sm:px-8 md:py-32 lg:px-20 ${paused ? "is-paused" : ""}`}
     >
       <Ambient
         animated={!paused && !reducedMotion}
@@ -288,7 +276,6 @@ export default function Works({ projects, ownerName = "", paused = false, reduce
                         flipDelay={
                           spread ? 380 + i * 90 : (projects.length - 1 - i) * 40
                         }
-                        initials={initials}
                         onOpen={() => setOpenIndex(i)}
                       />
                     </div>

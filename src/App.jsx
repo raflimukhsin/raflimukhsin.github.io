@@ -74,7 +74,7 @@ export default function App() {
             onTogglePause={() => setPaused((v) => !v)}
             onSceneReady={onSceneReady}
           />
-          <Works projects={projects} ownerName={profile.name} paused={paused} reducedMotion={reducedMotion} />
+          <Works projects={projects} paused={paused} reducedMotion={reducedMotion} />
           <CtaBand cta={profile.cta} email={profile.email} paused={paused} reducedMotion={reducedMotion} />
           <SkillBand skills={profile.skills} paused={paused} />
           <About profile={profile} paused={paused} reducedMotion={reducedMotion} />

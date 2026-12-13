@@ -64,13 +64,18 @@ void main() {
   vec3 gold = vec3(0.906, 0.722, 0.396);
 
   float drift = sin(t * 3.0);
+  // On a tall phone screen the pools are measured in square units and moved to the corners,
+  // so they stay round soft pools instead of stretching into vertical stripes.
+  float port = step(aspect, 1.0);
+  vec2 k = mix(vec2(1.0), vec2(aspect, 1.0), port);
+  vec2 wk = w * k;
   vec3 col = vec3(0.0);
-  col += green * 1.75 * pool(w, vec2(0.46, 0.26 + 0.03 * drift), vec2(0.22, 0.26));
-  col += oxblood * 1.35 * pool(w, vec2(0.86, 0.42 - 0.03 * drift), vec2(0.24, 0.42));
-  col += gold * 0.72 * pool(w, uGold + vec2(0.02 * drift, 0.0), vec2(0.26, 0.3));
+  col += green * 1.75 * pool(wk, mix(vec2(0.46, 0.26), vec2(0.12, 0.3), port) * k + vec2(0.0, 0.03 * drift), mix(vec2(0.22, 0.26), vec2(0.3, 0.2), port));
+  col += oxblood * 1.35 * pool(wk, mix(vec2(0.86, 0.42), vec2(0.96, 0.6), port) * k - vec2(0.0, 0.03 * drift), mix(vec2(0.24, 0.42), vec2(0.28, 0.22), port));
+  col += gold * 0.72 * pool(wk, (uGold + vec2(0.02 * drift, 0.0)) * k, mix(vec2(0.26, 0.3), vec2(0.3, 0.18), port));
   // A faint lit crest where the warp folds, so the light reads as liquid rather than fog.
   float fold = fbm(p * 1.7 + 4.0 * r);
-  col += gold * smoothstep(0.62, 0.8, fold) * 0.18 * pool(w, uGold, vec2(0.4, 0.45));
+  col += gold * smoothstep(0.62, 0.8, fold) * 0.18 * pool(wk, uGold * k, vec2(0.4, 0.45));
 
   // Black satin: shade each fold by its slope and let its crest catch a glossy highlight that
   // takes the colour of the light falling on it, plus a faint neutral sheen where no light falls.
