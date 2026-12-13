@@ -472,3 +472,13 @@ dialog.project-dialog[open]::backdrop {
     transform: scale(0.8);
   }
 }
+
+/* ---------- About: words light up as they are read ---------- */
+.lit-word {
+  color: var(--color-unlit);
+  transition: color 0.5s ease;
+}
+
+.lit-word.is-lit {
+  color: var(--color-bone);
+}

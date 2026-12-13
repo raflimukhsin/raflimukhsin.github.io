@@ -1,23 +1,37 @@
 import { useEffect, useRef } from 'react'
 import SectionHead from './SectionHead.jsx'
 import ProfileCard from './ProfileCard.jsx'
-import GoldSculpture from './GoldSculpture.jsx'
+import Scribble from './Scribble.jsx'
 import { useReducedMotion } from '../hooks/useMedia.js'
 
+// Splits the text into words and marks the run that matches `highlight`, so it can carry the
+// gold scribble once it is lit.
+function tokenize(text, highlight) {
+  const words = text.split(/\s+/)
+  const target = highlight ? highlight.split(/\s+/) : []
+  let start = -1
+  if (target.length) {
+    start = words.findIndex((_, i) => target.every((t, j) => words[i + j]?.replace(/[.,]$/, '') === t))
+  }
+  return { words, start, end: start < 0 ? -1 : start + target.length }
+}
+
 // Words light up as the reader scrolls past them: the page's light motif applied to reading pace.
-function LitParagraph({ text }) {
+function LitParagraph({ text, highlight }) {
   const ref = useRef(null)
   const reduced = useReducedMotion()
-  const words = text.split(/\s+/)
+  const { words, start, end } = tokenize(text, highlight)
 
   useEffect(() => {
     const el = ref.current
     const spans = [...el.querySelectorAll('[data-word]')]
+    const mark = el.querySelector('[data-mark]')
+    const light = (lit) => {
+      spans.forEach((s, i) => s.classList.toggle('is-lit', i < lit))
+      if (mark) mark.dataset.inview = String(end > 0 && lit >= end)
+    }
     if (reduced) {
-      spans.forEach((s) => {
-        s.classList.add('text-bone')
-        s.classList.remove('text-dim')
-      })
+      light(spans.length)
       return
     }
     let raf = 0
@@ -25,12 +39,8 @@ function LitParagraph({ text }) {
       raf = 0
       const rect = el.getBoundingClientRect()
       const vh = window.innerHeight
-      const progress = Math.min(Math.max((vh * 0.8 - rect.top) / (rect.height + vh * 0.25), 0), 1)
-      const lit = Math.round(progress * spans.length)
-      spans.forEach((s, i) => {
-        s.classList.toggle('text-bone', i < lit)
-        s.classList.toggle('text-dim', i >= lit)
-      })
+      const progress = Math.min(Math.max((vh * 0.8 - rect.top) / (rect.height + vh * 0.2), 0), 1)
+      light(Math.round(progress * spans.length))
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)
@@ -43,51 +53,55 @@ function LitParagraph({ text }) {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
-  }, [reduced, text])
+  }, [reduced, text, end])
+
+  const word = (w, i) => (
+    <span key={i} data-word className="lit-word">
+      {w}{' '}
+    </span>
+  )
 
   return (
-    <p ref={ref} className="text-[clamp(1.25rem,2.1vw,1.85rem)] leading-[1.25] font-light tracking-[-0.01em]">
-      {words.map((word, i) => (
-        <span key={i} data-word className="text-dim transition-colors duration-300">
-          {word}{' '}
-        </span>
-      ))}
+    <p ref={ref} className="text-[clamp(1.5rem,2.4vw,2.15rem)] leading-[1.36] font-extralight tracking-[-0.015em]">
+      {start < 0 ? (
+        words.map(word)
+      ) : (
+        <>
+          {words.slice(0, start).map((w, i) => word(w, i))}
+          <span data-mark className="relative inline-block">
+            {words.slice(start, end).map((w, i) => word(w, start + i))}
+            <Scribble className="-bottom-[0.02em] !w-[calc(100%-0.3em)] text-gold" />
+          </span>{' '}
+          {words.slice(end).map((w, i) => word(w, end + i))}
+        </>
+      )}
     </p>
   )
 }
 
-export default function About({ profile, paused, reducedMotion }) {
+export default function About({ profile }) {
+  const facts = [
+    ['Study', profile.educationShort],
+    ['Work', profile.workArea],
+    ['Main tools', profile.mainTools],
+  ]
+
   return (
-    <section
-      id="about"
-      aria-labelledby="about-title"
-      className="relative overflow-hidden px-4 py-20 sm:px-8 md:py-28 lg:px-12"
-    >
+    <section id="about" aria-labelledby="about-title" className="relative px-5 py-24 sm:px-8 md:py-32 lg:px-20">
       <div className="relative mx-auto max-w-[1280px]">
-        <SectionHead
-          index="02"
-          id="about-title"
-          title={
-            <>
-              <span className="font-serif text-gold italic">Behind the</span>{' '}
-              <span className="wide font-extrabold tracking-[-0.03em] uppercase">screen</span>
-            </>
-          }
-        />
+        <SectionHead index="03" label="About" id="about-title" title={null} className="mb-14 md:mb-20" />
 
         <div className="grid items-start gap-16 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
-            <LitParagraph text={profile.about} />
-            {/* In the text column's own flow, so it can never sit on the card or its button.
-                On phones the columns stack, so it lands between the paragraph and the card. */}
-            <div className="mt-10 flex justify-center lg:mt-14">
-              <GoldSculpture
-                shape="star"
-                paused={paused}
-                reducedMotion={reducedMotion}
-                className="relative h-32 w-32 lg:h-52 lg:w-52"
-              />
-            </div>
+            <LitParagraph text={profile.about} highlight={profile.aboutHighlight} />
+            <dl className="mt-14 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 md:mt-16">
+              {facts.map(([term, value]) => (
+                <div key={term}>
+                  <dt className="label-caps text-[0.68rem]">{term}</dt>
+                  <dd className="mt-2 text-sm text-bone">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
           <div className="lg:sticky lg:top-28 lg:col-span-4 lg:col-start-9">
             <ProfileCard profile={profile} />

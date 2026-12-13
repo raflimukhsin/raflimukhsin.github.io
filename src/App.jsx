@@ -76,7 +76,7 @@ export default function App() {
           <Works projects={projects} ownerName={profile.name} />
           <CtaBand cta={profile.cta} email={profile.email} paused={paused} reducedMotion={reducedMotion} />
           <SkillBand skills={profile.skills} paused={paused} />
-          <About profile={profile} paused={paused} reducedMotion={reducedMotion} />
+          <About profile={profile} />
           <Contact profile={profile} paused={paused} reducedMotion={reducedMotion} />
         </main>
         <Footer name={profile.name} />
