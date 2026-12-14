@@ -9,6 +9,11 @@ import { isFilled } from "../lib/placeholder.js";
 
 const GAP = 32;
 const STACK_ROT = [-6, 4, -2.5, 7, -8, 2];
+// Phones: the closed deck is drawn smaller, and the dealt cards sit side by side to swipe through.
+const PHONE = 640;
+const PHONE_DECK_SCALE = 0.72;
+const PHONE_GAP = 14;
+const SWIPE = 40;
 
 function cardSize(width) {
   if (width < 640) {
@@ -19,24 +24,46 @@ function cardSize(width) {
   return { w, h: Math.round(w * 1.45) };
 }
 
-// Positions for every card in both states. Spread fans each row into a shallow arc.
-function computeLayout(n, width, spread, peek) {
+// Positions for every card in both states. Spread fans each row into a shallow arc; on phones
+// it lines the cards up in a row with `active` in the middle and its neighbours peeking in.
+function computeLayout(n, width, spread, peek, active) {
   const { w, h } = cardSize(width);
+  const phone = width < PHONE;
   if (!spread) {
     const x = (width - w) / 2;
+    const s = phone ? PHONE_DECK_SCALE : 1;
+    // Scaling is about the card's centre, so lift it by the space the scale frees at the top.
+    const top = 20 - (h * (1 - s)) / 2;
     return {
       w,
       h,
-      height: h + 70,
+      height: h * s + 70,
       items: Array.from({ length: n }, (_, i) => {
         const rot = STACK_ROT[i % STACK_ROT.length] * (peek ? 1.7 : 1);
         return {
           x: x + (peek ? (i - (n - 1) / 2) * 18 : i * 3),
-          y: 20 + (peek ? -Math.abs(i - (n - 1) / 2) * 6 : i * 4),
+          y: top + (peek ? -Math.abs(i - (n - 1) / 2) * 6 : i * 4),
           rot,
+          s,
           z: n - i,
         };
       }),
+    };
+  }
+
+  if (phone) {
+    const x = (width - w) / 2;
+    return {
+      w,
+      h,
+      height: h + 10,
+      items: Array.from({ length: n }, (_, i) => ({
+        x: x + (i - active) * (w + PHONE_GAP),
+        y: 0,
+        rot: 0,
+        s: i === active ? 1 : 0.92,
+        z: i === active ? n + 1 : n - Math.abs(i - active),
+      })),
     };
   }
 
@@ -53,6 +80,7 @@ function computeLayout(n, width, spread, peek) {
       x: (width - rowW) / 2 + col * (w + GAP),
       y: row * (h + GAP + arc) + c * c * (arc / 2),
       rot: cols > 1 ? c * 3.5 : 0,
+      s: 1,
       z: n - i,
     };
   });
@@ -108,7 +136,7 @@ function CardBack({ icon }) {
           <ProjectIcon name={icon} className="h-[46%] w-[46%]" />
         </span>
       </span>
-      <span className="label-caps absolute inset-x-0 bottom-[7.5%] text-center text-[0.6rem] tracking-[0.4em] text-gold/80">Portfolio</span>
+      <span className="label-caps absolute inset-x-0 bottom-[7.5%] text-center text-[0.68rem] tracking-[0.4em] lg:text-[0.6rem] text-gold/80">Portfolio</span>
     </span>
   );
 }
@@ -154,7 +182,7 @@ function ProjectCard({
             <span className="absolute top-3 left-3 grid h-10 w-10 place-items-center rounded-full border border-gold/45 bg-obsidian/80 text-gold">
               <ProjectIcon name={project.icon} className="h-5 w-5" />
             </span>
-            <span className="label-caps absolute top-4 right-4 rounded-full bg-obsidian/75 px-2.5 py-1 text-[0.65rem] text-bone tabular-nums">
+            <span className="label-caps absolute top-4 right-4 rounded-full bg-obsidian/75 px-2.5 py-1 text-[0.72rem] text-bone lg:text-[0.65rem] tabular-nums">
               {String(index + 1).padStart(2, "0")}
             </span>
           </span>
@@ -190,6 +218,17 @@ export default function Works({ projects, paused = false, reducedMotion = false 
   const [spread, setSpread] = useState(false);
   const [peek, setPeek] = useState(false);
   const [openIndex, setOpenIndex] = useState(null);
+  const [active, setActive] = useState(0);
+  const [touch, setTouch] = useState(false);
+  const swipeRef = useRef({ x: 0, y: 0, moved: false });
+
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: none)");
+    const sync = () => setTouch(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -202,8 +241,24 @@ export default function Works({ projects, paused = false, reducedMotion = false 
   }, []);
 
   const layout = width
-    ? computeLayout(projects.length, width, spread, peek && !spread)
+    ? computeLayout(projects.length, width, spread, peek && !spread, active)
     : null;
+  const carousel = spread && width > 0 && width < PHONE;
+  const go = (i) => setActive(Math.max(0, Math.min(projects.length - 1, i)));
+
+  // Horizontal swipes move the carousel; vertical drags stay page scrolls (touch-action: pan-y).
+  const onPointerDown = (e) => {
+    swipeRef.current = { x: e.clientX, y: e.clientY, moved: false };
+  };
+  const onPointerUp = (e) => {
+    if (!carousel) return;
+    const dx = e.clientX - swipeRef.current.x;
+    const dy = e.clientY - swipeRef.current.y;
+    if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy)) {
+      swipeRef.current.moved = true;
+      go(active + (dx < 0 ? 1 : -1));
+    }
+  };
 
   return (
     <section
@@ -248,10 +303,12 @@ export default function Works({ projects, paused = false, reducedMotion = false 
           <>
             <div
               ref={containerRef}
-              className="relative transition-[height] duration-[1100ms] ease-glide"
+              className={`relative transition-[height] duration-[1100ms] ease-glide ${carousel ? "touch-pan-y" : ""}`}
               style={{ height: layout ? layout.height : 480 }}
-              onPointerEnter={() => setPeek(true)}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(true)}
               onPointerLeave={() => setPeek(false)}
+              onPointerDown={onPointerDown}
+              onPointerUp={onPointerUp}
             >
               {layout &&
                 projects.map((project, i) => {
@@ -260,6 +317,18 @@ export default function Works({ projects, paused = false, reducedMotion = false 
                     <div
                       key={project.id}
                       onClick={spread ? undefined : () => setSpread(true)}
+                      // In the phone carousel a swipe is not a tap, and tapping a side card
+                      // brings it to the middle instead of opening it.
+                      onClickCapture={(e) => {
+                        if (!carousel) return;
+                        if (swipeRef.current.moved || i !== active) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          swipeRef.current.moved = false;
+                          if (i !== active) go(i);
+                        }
+                      }}
+                      onFocus={carousel ? () => go(i) : undefined}
                       className={`absolute top-0 left-0 transition-transform duration-[1100ms] ease-glide ${
                         spread ? "" : "cursor-pointer"
                       }`}
@@ -267,8 +336,10 @@ export default function Works({ projects, paused = false, reducedMotion = false 
                         width: layout.w,
                         height: layout.h,
                         zIndex: p.z,
-                        transform: `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.rot}deg)`,
-                        transitionDelay: `${(spread ? i : projects.length - 1 - i) * 70}ms`,
+                        transform: `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.rot}deg) scale(${p.s})`,
+                        // Carousel moves are immediate; dealing and stacking ripple card by card.
+                        transitionDelay: carousel ? "0ms" : `${(spread ? i : projects.length - 1 - i) * 70}ms`,
+                        transitionDuration: carousel ? "600ms" : undefined,
                       }}
                     >
                       <ProjectCard
@@ -287,11 +358,48 @@ export default function Works({ projects, paused = false, reducedMotion = false 
             </div>
 
             <div className="mt-10 flex flex-col items-center gap-3 text-center">
+              {carousel && (
+                <div className="mb-2 flex items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => go(active - 1)}
+                    disabled={active === 0}
+                    aria-label="Previous project"
+                    className="grid h-11 w-11 place-items-center rounded-full border border-white/20 text-bone transition-opacity disabled:opacity-30"
+                  >
+                    <span aria-hidden="true">←</span>
+                  </button>
+                  <div className="flex items-center gap-2" aria-live="polite">
+                    <span className="sr-only">
+                      Project {active + 1} of {projects.length}
+                    </span>
+                    {projects.map((p, i) => (
+                      <span
+                        key={p.id}
+                        aria-hidden="true"
+                        className={`h-1.5 rounded-full transition-all duration-500 ${i === active ? "w-6 bg-gold" : "w-1.5 bg-white/30"}`}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => go(active + 1)}
+                    disabled={active === projects.length - 1}
+                    aria-label="Next project"
+                    className="grid h-11 w-11 place-items-center rounded-full border border-white/20 text-bone transition-opacity disabled:opacity-30"
+                  >
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              )}
               <button
                 ref={toggleRef}
                 type="button"
                 aria-expanded={spread}
-                onClick={() => setSpread((v) => !v)}
+                onClick={() => {
+                  setSpread((v) => !v);
+                  setActive(0);
+                }}
                 className="inline-flex min-h-12 items-center rounded-full border border-bone/40 px-8 text-sm font-medium text-bone transition-colors duration-500 hover:border-white/70 hover:text-white active:scale-95"
               >
                 {spread
@@ -300,8 +408,10 @@ export default function Works({ projects, paused = false, reducedMotion = false 
               </button>
               <p className="text-sm text-dim">
                 {spread
-                  ? "Click a card to read about the project."
-                  : "Click the deck to deal the cards."}
+                  ? carousel
+                    ? "Swipe to browse, tap a card to read about the project."
+                    : `${touch ? "Tap" : "Click"} a card to read about the project.`
+                  : `${touch ? "Tap" : "Click"} the deck to deal the cards.`}
               </p>
             </div>
           </>

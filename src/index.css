@@ -117,6 +117,14 @@
   transform: none;
 }
 
+/* On phones the hero copy block dissolves into the column, so its lines can be ordered
+   around the buttons (see Hero). */
+@media (width < 64rem) {
+  .hero-copy {
+    display: contents;
+  }
+}
+
 /* ---------- Scroll reveals: headings lift out of a mask, hairlines draw in ---------- */
 .reveal-mask {
   clip-path: inset(0 0 100% 0);

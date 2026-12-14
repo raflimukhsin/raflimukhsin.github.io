@@ -36,7 +36,7 @@ export default function Intro({ done, name }) {
         </div>
 
         <div className="intro-content absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <p className="intro-line label-caps text-[0.68rem] tracking-[0.35em]" style={{ '--i': 0 }}>
+          <p className="intro-line label-caps text-[0.75rem] lg:text-[0.68rem] tracking-[0.35em]" style={{ '--i': 0 }}>
             Portfolio — {new Date().getFullYear()}
           </p>
           <p aria-label={shortName} className="mt-6 text-[clamp(2.75rem,9vw,7rem)] leading-none font-extralight tracking-[-0.04em] text-bone">
@@ -50,7 +50,7 @@ export default function Intro({ done, name }) {
 
         <div className="intro-content absolute inset-x-5 bottom-6 sm:inset-x-8 md:bottom-10 lg:inset-x-20">
           <div className="flex items-end justify-between">
-            <span className="label-caps text-[0.68rem]">{done ? 'Ready' : 'Loading'}</span>
+            <span className="label-caps text-[0.75rem] lg:text-[0.68rem]">{done ? 'Ready' : 'Loading'}</span>
             <span aria-hidden="true" className="text-[clamp(2.5rem,6vw,4.5rem)] leading-none font-extralight tracking-[-0.04em] text-bone tabular-nums">
               {String(progress).padStart(3, '0')}
             </span>

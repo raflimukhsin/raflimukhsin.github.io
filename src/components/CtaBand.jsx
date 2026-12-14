@@ -63,7 +63,7 @@ export default function CtaBand({ cta, email, city, paused, reducedMotion }) {
           </div>
 
           {/* Visual hook: a window onto the liquid satin */}
-          <div aria-hidden="true" className="relative aspect-[4/5] overflow-hidden rounded-[28px] border border-gold/25 bg-obsidian shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)] sm:aspect-[5/4] lg:col-span-5 lg:aspect-auto lg:min-h-[480px]">
+          <div aria-hidden="true" className="relative aspect-[16/7] overflow-hidden rounded-[28px] border border-gold/25 bg-obsidian shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)] sm:aspect-[5/4] lg:col-span-5 lg:aspect-auto lg:min-h-[480px]">
             <LiquidLight paused={paused} reducedMotion={reducedMotion} gold={[0.55, 0.6]} />
             <div className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[130%] -translate-x-1/2 -translate-y-1/2 text-gold">
               <Orbits className="absolute inset-0 h-full w-full" rings={[0.34, 0.58, 0.82, 1]} dashed={[1]} />
@@ -72,17 +72,17 @@ export default function CtaBand({ cta, email, city, paused, reducedMotion }) {
               </div>
             </div>
             <span className="pointer-events-none absolute inset-3 rounded-[20px] border border-white/10" />
-            <span className="label-caps absolute top-6 left-6 text-[0.62rem] text-bone/80">Websites</span>
-            <span className="label-caps absolute right-6 bottom-6 text-[0.62rem] text-bone/80">Web applications</span>
+            <span className="label-caps absolute top-5 left-5 text-[0.7rem] sm:top-6 sm:left-6 lg:text-[0.62rem] text-bone/80">Websites</span>
+            <span className="label-caps absolute right-5 bottom-5 text-[0.7rem] sm:right-6 sm:bottom-6 lg:text-[0.62rem] text-bone/80">Web applications</span>
           </div>
         </div>
 
         {/* Footer row */}
         <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-white/10 pt-6 md:mt-20">
-          <a href={`mailto:${email}`} className="label-caps text-[0.68rem] break-all text-bone transition-colors duration-500 hover:text-white">
+          <a href={`mailto:${email}`} className="label-caps text-[0.75rem] lg:text-[0.68rem] break-all text-bone transition-colors duration-500 hover:text-white">
             {email}
           </a>
-          {city && <span className="label-caps text-[0.68rem]">Based in {city}</span>}
+          {city && <span className="label-caps text-[0.75rem] lg:text-[0.68rem]">Based in {city}</span>}
         </div>
       </div>
     </section>

@@ -76,10 +76,10 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
         <span className="absolute top-[33%] right-[3.5%] h-0.5 w-0.5 rounded-full bg-gold" />
       </div>
 
-      <div className="relative mx-auto flex max-w-[1440px] flex-col px-5 pt-20 pb-12 sm:px-8 lg:block lg:h-full lg:p-0">
+      <div className="relative mx-auto flex max-w-[1440px] flex-col px-5 pt-12 pb-12 sm:px-8 lg:block lg:h-full lg:p-0">
         {/* Portrait: rises from the bottom edge; on wide screens it stands in front of the name,
             so the first letter tucks behind the arm. */}
-        <div className="rise-late relative z-20 mx-auto aspect-[920/1600] h-[min(62svh,560px)] lg:absolute lg:bottom-[-8.9%] lg:left-[0.7%] lg:mx-0 lg:h-[104.5%] lg:max-h-none">
+        <div className="rise-late relative z-20 order-1 mx-auto aspect-[920/1600] h-[min(60svh,540px)] lg:absolute lg:bottom-[-8.9%] lg:left-[0.7%] lg:mx-0 lg:h-[104.5%] lg:max-h-none">
           <span
             aria-hidden="true"
             className="absolute inset-[10%_5%_20%] rounded-full bg-[radial-gradient(closest-side,rgba(231,184,101,0.22),transparent)] blur-2xl"
@@ -94,7 +94,7 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
               fetchPriority="high"
               alt={`Portrait of ${profile.name}`}
               onError={() => setPortraitFailed(true)}
-              className="relative h-full w-full object-contain object-bottom"
+              className="relative h-full w-full object-contain object-bottom max-lg:[mask-image:linear-gradient(to_bottom,#000_62%,transparent_94%)]"
             />
           )}
           {/* Three quick gold strokes beside the head, like a sketch mark of light. */}
@@ -108,23 +108,25 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
         <h1
           id="hero-title"
           aria-label={profile.name}
-          className="relative z-30 -mt-[16vw] text-center text-[clamp(2.5rem,15vw,8rem)] leading-[0.95] font-extralight tracking-[-0.04em] whitespace-nowrap text-bone lg:absolute lg:top-[61%] lg:left-[35.2%] lg:z-10 lg:mt-0 lg:text-left lg:text-[min(10.9vw,17.4svh)] lg:leading-[1.15]"
+          className="relative z-30 order-2 -mt-[30vw] text-center text-[clamp(2.5rem,15vw,8rem)] leading-[0.95] font-extralight tracking-[-0.04em] whitespace-nowrap text-bone lg:absolute lg:top-[61%] lg:left-[35.2%] lg:z-10 lg:mt-0 lg:text-left lg:text-[min(10.9vw,17.4svh)] lg:leading-[1.15]"
         >
           <SplitName text={name} />
         </h1>
 
-        <div className="fade-late relative z-30 mt-8 lg:absolute lg:top-[16%] lg:left-[39%] lg:mt-0 lg:w-[34%]" style={{ '--d': '600ms' }}>
-          <p className="text-[clamp(1.75rem,7.4vw,2.5rem)] leading-[1.18] font-extralight tracking-[-0.02em] text-bone lg:text-[min(3.35vw,5.3svh)]">
+        {/* On phones this block dissolves (display: contents) so the buttons can sit straight under the
+            headline line and stay on the first screen; the study line and intro follow them. */}
+        <div className="hero-copy relative z-30 lg:absolute lg:top-[16%] lg:left-[39%] lg:w-[34%]">
+          <p style={{ '--d': '600ms' }} className="fade-late order-3 mx-auto mt-6 max-w-[20ch] text-center text-[clamp(1.6rem,7vw,2.5rem)] lg:mx-0 lg:mt-0 lg:max-w-none lg:text-left leading-[1.18] font-extralight tracking-[-0.02em] text-bone lg:text-[min(3.35vw,5.3svh)]">
             {profile.heroLine}
           </p>
-          <p className="label-caps mt-7 text-[0.68rem] lg:mt-[min(2.6vw,4svh)]">
+          <p className="label-caps fade-late order-5 mt-12 text-center text-[0.75rem] lg:mt-[min(2.6vw,4svh)] lg:text-left lg:text-[0.68rem]" style={{ '--d': '700ms' }}>
             {profile.education}, <span className="whitespace-nowrap">{profile.city}</span>
           </p>
-          <p className="mt-4 max-w-[46ch] text-[0.95rem] leading-relaxed text-bone/80 lg:text-ash">{profile.intro}</p>
+          <p style={{ '--d': '800ms' }} className="fade-late order-6 mx-auto mt-4 max-w-[46ch] text-center text-[0.95rem] lg:mx-0 lg:text-left leading-relaxed text-bone/80 lg:text-ash">{profile.intro}</p>
         </div>
 
         <div
-          className="fade-late relative z-30 mt-9 flex flex-wrap items-center gap-3 lg:absolute lg:right-[5.5%] lg:bottom-[6.5%] lg:mt-0"
+          className="fade-late relative z-30 order-4 mt-7 flex flex-wrap items-center justify-center gap-3 lg:absolute lg:justify-start lg:right-[5.5%] lg:bottom-[6.5%] lg:mt-0"
           style={{ '--d': '1000ms' }}
         >
           {!reducedMotion && (

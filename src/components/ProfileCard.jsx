@@ -27,7 +27,7 @@ function Face({ back = false, hidden = false, caption, page, children }) {
       </div>
       <div className="relative flex items-baseline justify-between gap-4 pt-[6%]">
         {caption}
-        <span className="label-caps text-[0.68rem] tabular-nums">{page}</span>
+        <span className="label-caps text-[0.75rem] lg:text-[0.68rem] tabular-nums">{page}</span>
       </div>
     </div>
   )
@@ -39,7 +39,7 @@ function Face({ back = false, hidden = false, caption, page, children }) {
 function CoverFace({ cover, name, hidden }) {
   const [missing, setMissing] = useState(false)
   return (
-    <Face hidden={hidden} caption={<span className="label-caps text-[0.68rem] text-gold">{name}</span>} page="1 / 2">
+    <Face hidden={hidden} caption={<span className="label-caps text-[0.75rem] lg:text-[0.68rem] text-gold">{name}</span>} page="1 / 2">
       {missing ? (
         <div className="absolute inset-0 grid place-items-center">
           <span className="font-serif text-8xl text-gold italic">{initials(name)}</span>
@@ -62,7 +62,7 @@ function CoverFace({ cover, name, hidden }) {
 // The reveal: the original colour photo, with the role underneath.
 function PhotoFace({ profile, back = true, hidden = false }) {
   return (
-    <Face back={back} hidden={hidden} caption={<span className="label-caps text-[0.68rem] text-gold">{profile.role}</span>} page={back ? "2 / 2" : ""}>
+    <Face back={back} hidden={hidden} caption={<span className="label-caps text-[0.75rem] lg:text-[0.68rem] text-gold">{profile.role}</span>} page={back ? "2 / 2" : ""}>
       {isFilled(profile.photo) ? (
         <img
           src={profile.photo}

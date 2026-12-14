@@ -107,7 +107,7 @@ export default function About({ profile, paused = false, reducedMotion = false }
             <dl className="mt-14 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 md:mt-16">
               {facts.map(([term, value]) => (
                 <div key={term}>
-                  <dt className="label-caps text-[0.68rem]">{term}</dt>
+                  <dt className="label-caps text-[0.75rem] lg:text-[0.68rem]">{term}</dt>
                   <dd className="mt-2 text-sm text-bone">{value}</dd>
                 </div>
               ))}
