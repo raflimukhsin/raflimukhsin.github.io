@@ -66,11 +66,11 @@ function PhotoFace({ profile, back = true, hidden = false }) {
       {isFilled(profile.photo) ? (
         <img
           src={profile.photo}
-          srcSet={profile.photoSmall ? `${profile.photoSmall} 600w, ${profile.photo} 1000w` : undefined}
+          srcSet={profile.photoSmall ? `${profile.photoSmall} 600w, ${profile.photo} 787w` : undefined}
           sizes="(min-width: 1024px) 420px, 80vw"
           alt={`Portrait of ${profile.name}`}
-          width="1000"
-          height="1499"
+          width="787"
+          height="1180"
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover object-[50%_25%]"
         />
