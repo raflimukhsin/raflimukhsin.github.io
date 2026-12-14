@@ -7,12 +7,32 @@
     <meta name="theme-color" content="#000000" />
     <meta name="description" content="Portfolio of M. Rafli Mukhsin, fullstack developer and Information Systems student in Yogyakarta." />
     <title>M. Rafli Mukhsin · Portfolio</title>
+    <link rel="canonical" href="https://raflimukhsin.github.io/" />
+    <!-- Link previews (WhatsApp, LinkedIn, X and others). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://raflimukhsin.github.io/" />
+    <meta property="og:title" content="M. Rafli Mukhsin · Portfolio" />
+    <meta property="og:description" content="Fullstack developer building websites and web applications. Information Systems, Universitas Ahmad Dahlan." />
+    <meta property="og:image" content="https://raflimukhsin.github.io/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="M. Rafli Mukhsin, fullstack developer" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fonts load without holding up the first paint; text shows in the fallback font until they arrive. -->
     <link
-      rel="stylesheet"
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200..800&family=Instrument+Serif:ital@0;1&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200..800&family=Instrument+Serif:ital@0;1&display=swap"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

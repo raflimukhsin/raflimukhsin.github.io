@@ -26,6 +26,7 @@ export const profile = {
   portraitSmall: '/profile/rafli-hero-600.webp',
   // Back of the About card: the original colour photo.
   photo: '/profile/rafli.webp',
+  photoSmall: '/profile/rafli-600.webp',
   // Front of the About card: a black-on-white line drawing, rendered as gold lines on the
   // dark card. If the file is missing, the card shows the initials instead.
   cover: {

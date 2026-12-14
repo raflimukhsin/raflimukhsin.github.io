@@ -303,7 +303,9 @@ export default function Works({ projects, paused = false, reducedMotion = false 
           <>
             <div
               ref={containerRef}
-              className={`relative transition-[height] duration-[1100ms] ease-glide ${carousel ? "touch-pan-y" : ""}`}
+              // The height only glides on larger screens: animating it relays out the whole page below
+              // on every frame, which stutters on phones.
+              className={`relative sm:transition-[height] sm:duration-[1100ms] sm:ease-glide ${carousel ? "touch-pan-y" : ""}`}
               style={{ height: layout ? layout.height : 480 }}
               onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(true)}
               onPointerLeave={() => setPeek(false)}
@@ -336,6 +338,7 @@ export default function Works({ projects, paused = false, reducedMotion = false 
                         width: layout.w,
                         height: layout.h,
                         zIndex: p.z,
+                        willChange: "transform",
                         transform: `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.rot}deg) scale(${p.s})`,
                         // Carousel moves are immediate; dealing and stacking ripple card by card.
                         transitionDelay: carousel ? "0ms" : `${(spread ? i : projects.length - 1 - i) * 70}ms`,

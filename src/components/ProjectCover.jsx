@@ -26,6 +26,15 @@ function LightStudy({ index, className, showLabel }) {
   )
 }
 
+// Local screenshots in /projects/ also ship as 640 and 1280 px WebP copies
+// (`name-640.webp`, `name-1280.webp`), so phones download a fraction of the PNG.
+function responsive(src) {
+  const m = /^\/projects\/([\w-]+)\.png$/.exec(src)
+  if (!m) return { src }
+  const base = `/projects/${m[1]}`
+  return { src: `${base}-1280.webp`, srcSet: `${base}-640.webp 640w, ${base}-1280.webp 1280w` }
+}
+
 // Screenshot when available, then the fallback image, then a labelled light study.
 export default function ProjectCover({
   project,
@@ -33,17 +42,21 @@ export default function ProjectCover({
   className = 'aspect-[16/10]',
   eager = false,
   showLabel = true,
+  sizes = '(min-width: 640px) 340px, 85vw',
 }) {
   const sources = [project.image, project.fallbackImage].filter(isFilled)
   const [attempt, setAttempt] = useState(0)
   const src = sources[attempt]
 
   if (!src) return <LightStudy index={index} className={className} showLabel={showLabel} />
+  const img = responsive(src)
 
   return (
     <img
       key={src}
-      src={src}
+      src={img.src}
+      srcSet={img.srcSet}
+      sizes={img.srcSet ? sizes : undefined}
       alt={`Screenshot of ${project.title}`}
       width="1600"
       height="1000"

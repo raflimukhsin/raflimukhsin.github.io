@@ -32,6 +32,7 @@ export default function ProjectDialog({ project, index, onClose }) {
       {project && (
         <article>
           <ProjectCover
+            sizes="(min-width: 768px) 672px, 100vw"
             project={project}
             index={index}
             eager

@@ -54,10 +54,10 @@ export default function Hero({ profile, started, reducedMotion, paused, onToggle
       {/* On phones the text sits on the light, so the lower part is dimmed to keep it readable. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(180deg,transparent_0%,rgba(0,0,0,0.55)_30%,rgba(0,0,0,0.82)_100%)] lg:hidden" />
       {/* The veins start here, over the light, and carry on down the page behind the sections. */}
-      <Veins flow paused={paused || reducedMotion} />
+      <Veins flow paused={paused || reducedMotion} className="max-lg:hidden" />
 
       {/* Ornaments: engraved orbits, a long tilted orbit behind the name, sparkles. */}
-      <div aria-hidden="true" className="fade-late pointer-events-none absolute inset-0" style={{ '--d': '900ms' }}>
+      <div aria-hidden="true" className="fade-late pointer-events-none absolute inset-0 hidden lg:block" style={{ '--d': '900ms' }}>
         <div className="absolute top-[6%] right-[-22%] h-[70vw] w-[70vw] max-w-[420px] max-h-[420px] text-gold sm:right-[-6%] lg:top-[45.5%] lg:right-auto lg:left-[83.3%] lg:h-[min(29vw,46svh)] lg:max-h-none lg:w-[min(29vw,46svh)] lg:max-w-none lg:-translate-x-1/2 lg:-translate-y-1/2">
           <Orbits className="absolute inset-0 h-full w-full" rings={[0.34, 0.67, 1]} dashed={[1]} />
           {/* A small moon travelling the middle orbit. */}

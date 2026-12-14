@@ -5,27 +5,26 @@ function compile(gl, type, source) {
   const shader = gl.createShader(type)
   gl.shaderSource(shader, source)
   gl.compileShader(shader)
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    console.error(gl.getShaderInfoLog(shader))
-    gl.deleteShader(shader)
-    return null
-  }
   return shader
 }
 
-function createProgram(gl) {
+// Starts compiling and linking. Status is only read later (finishProgram): asking for it
+// straight away makes the browser wait for the compiler, which on a phone blocks the page.
+function startProgram(gl) {
   const vs = compile(gl, gl.VERTEX_SHADER, VERTEX)
   const fs = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT)
-  if (!vs || !fs) return null
   const program = gl.createProgram()
   gl.attachShader(program, vs)
   gl.attachShader(program, fs)
   gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.error(gl.getProgramInfoLog(program))
-    return null
-  }
-  return program
+  return { program, vs, fs }
+}
+
+function finishProgram(gl, { program, vs, fs }) {
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program
+  console.error(gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs), gl.getProgramInfoLog(program))
+  gl.deleteProgram(program)
+  return null
 }
 
 // The same three colours as soft blurred pools, for browsers without WebGL.
@@ -64,11 +63,38 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
   useEffect(() => {
     const canvas = canvasRef.current
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' })
-    const program = gl && createProgram(gl)
-    if (!gl || !program) {
+    if (!gl) {
       queueMicrotask(() => setFailed(true))
       onReadyRef.current?.()
       return
+    }
+    // With KHR_parallel_shader_compile the shaders build off the main thread; wait for them.
+    const pending = startProgram(gl)
+    const parallel = gl.getExtension('KHR_parallel_shader_compile')
+    let cancelled = false
+    let timer = 0
+    let cleanup = null
+    const poll = () => {
+      if (cancelled) return
+      if (parallel && !gl.getProgramParameter(pending.program, parallel.COMPLETION_STATUS_KHR)) {
+        timer = setTimeout(poll, 30)
+        return
+      }
+      cleanup = setup()
+    }
+    poll()
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+      cleanup?.()
+    }
+
+    function setup() {
+    const program = finishProgram(gl, pending)
+    if (!program) {
+      setFailed(true)
+      onReadyRef.current?.()
+      return null
     }
 
     gl.useProgram(program)
@@ -81,9 +107,13 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
     const u = Object.fromEntries(['uRes', 'uTime', 'uPointer', 'uGold'].map((n) => [n, gl.getUniformLocation(program, n)]))
     gl.uniform2f(u.uGold, goldX, goldY)
 
-    // The image is soft by design, so half resolution costs nothing visible.
+    // The image is soft by design, so a reduced resolution costs nothing visible. Phones get
+    // an even smaller buffer and 30 frames a second: the light moves slowly, so it still looks
+    // smooth, and the phone does a fraction of the work.
     const coarse = window.matchMedia('(pointer: coarse)').matches
-    const scale = 0.5 * Math.min(window.devicePixelRatio || 1, coarse ? 1 : 1.5)
+    const scale = coarse ? 0.35 : 0.5 * Math.min(window.devicePixelRatio || 1, 1.5)
+    const frameMs = coarse ? 1000 / 30 : 0
+    let lastDraw = -Infinity
     const resize = () => {
       const w = Math.max(1, Math.round(canvas.clientWidth * scale))
       const h = Math.max(1, Math.round(canvas.clientHeight * scale))
@@ -121,7 +151,10 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
     }
 
     const loop = (now) => {
-      draw(now)
+      if (now - lastDraw >= frameMs - 1) {
+        lastDraw = now
+        draw(now)
+      }
       raf = visible && !document.hidden && !stillRef.current ? requestAnimationFrame(loop) : 0
     }
     const wake = () => {
@@ -171,6 +204,7 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
       canvas.removeEventListener('webglcontextlost', onLost)
       gl.deleteBuffer(buf)
       gl.deleteProgram(program)
+    }
     }
   }, [goldX, goldY])
 

@@ -267,6 +267,7 @@
 /* Flip card (profile): front is identity, back is skills. */
 .flip-inner {
   transform-style: preserve-3d;
+  will-change: transform;
   transition: transform 0.9s var(--ease-lux);
 }
 
@@ -496,13 +497,14 @@ dialog.project-dialog[open]::backdrop {
 }
 
 /* ---------- Card back: the liquid light seen through an arched window ---------- */
+/* Soft pools drawn with wide gradient falloffs instead of filter: blur, which a phone would
+   have to redraw on every frame while the cards flip and slide. */
 .card-liquid {
   background:
-    radial-gradient(40% 35% at 30% 30%, rgba(231, 184, 101, 0.85), transparent 70%),
-    radial-gradient(45% 40% at 75% 45%, rgba(120, 28, 32, 0.95), transparent 70%),
-    radial-gradient(50% 45% at 40% 80%, rgba(22, 74, 58, 0.95), transparent 70%),
+    radial-gradient(48% 42% at 30% 30%, rgba(240, 190, 100, 0.85), rgba(240, 190, 100, 0.25) 45%, transparent 85%),
+    radial-gradient(52% 46% at 75% 45%, rgba(140, 28, 32, 0.95), rgba(140, 28, 32, 0.3) 45%, transparent 85%),
+    radial-gradient(58% 50% at 40% 80%, rgba(20, 84, 62, 0.95), rgba(20, 84, 62, 0.3) 45%, transparent 85%),
     #0b0b0e;
-  filter: blur(14px) saturate(1.2);
   transition: transform 1.6s var(--ease-glide);
 }
 
