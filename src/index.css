@@ -8,14 +8,17 @@
   --color-obsidian: #000000;
   --color-onyx: #0e0e12;
   --color-graphite: #1b1b21;
-  --color-bone: #ece7dd;
-  --color-ash: #9a958c;
-  --color-dim: #7d7972;
-  --color-unlit: #8a857d;
-  --color-gold: #e7b865;
-  --color-gold-deep: #b8873a;
-  --color-oxblood: #5a1418;
-  --color-green-deep: #12382c;
+  --color-bone: #e8eaee;
+  --color-ash: #969aa2;
+  --color-dim: #7a7e86;
+  --color-unlit: #868a92;
+  /* The accent was gold; the theme is now silver. The token names stay so the classes stay put:
+     "gold" is the silver accent, "oxblood" the deep indigo pool and "green-deep" the slate one. */
+  --color-gold: #d3d9e1;
+  --color-gold-deep: #8a95a3;
+  --color-gold-light: #f2f4f7;
+  --color-oxblood: #1d1b40;
+  --color-green-deep: #0d2a2f;
 
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
@@ -236,9 +239,9 @@
   background: linear-gradient(
     110deg,
     transparent 35%,
-    rgba(231, 184, 101, 0.14) 45%,
-    rgba(255, 244, 225, 0.16) 50%,
-    rgba(231, 184, 101, 0.1) 55%,
+    rgba(211, 217, 225, 0.14) 45%,
+    rgba(240, 244, 250, 0.16) 50%,
+    rgba(211, 217, 225, 0.1) 55%,
     transparent 65%
   );
   background-size: 300% 100%;
@@ -254,7 +257,7 @@
 
 .tilt:hover .tilt-ghost,
 .tilt:focus-within .tilt-ghost {
-  border-color: rgba(231, 184, 101, 0.9);
+  border-color: rgba(211, 217, 225, 0.9);
   transform: translate3d(12px, 12px, 0);
 }
 
@@ -501,9 +504,9 @@ dialog.project-dialog[open]::backdrop {
    have to redraw on every frame while the cards flip and slide. */
 .card-liquid {
   background:
-    radial-gradient(48% 42% at 30% 30%, rgba(240, 190, 100, 0.85), rgba(240, 190, 100, 0.25) 45%, transparent 85%),
-    radial-gradient(52% 46% at 75% 45%, rgba(140, 28, 32, 0.95), rgba(140, 28, 32, 0.3) 45%, transparent 85%),
-    radial-gradient(58% 50% at 40% 80%, rgba(20, 84, 62, 0.95), rgba(20, 84, 62, 0.3) 45%, transparent 85%),
+    radial-gradient(48% 42% at 30% 30%, rgba(200, 212, 228, 0.8), rgba(200, 212, 228, 0.22) 45%, transparent 85%),
+    radial-gradient(52% 46% at 75% 45%, rgba(44, 40, 110, 0.95), rgba(44, 40, 110, 0.3) 45%, transparent 85%),
+    radial-gradient(58% 50% at 40% 80%, rgba(22, 74, 84, 0.95), rgba(22, 74, 84, 0.3) 45%, transparent 85%),
     #0b0b0e;
   transition: transform 1.6s var(--ease-glide);
 }
@@ -525,5 +528,72 @@ dialog.project-dialog[open]::backdrop {
 @keyframes vein-flow {
   to {
     stroke-dashoffset: -222;
+  }
+}
+
+/* The two vein tints besides the accent. */
+:root {
+  --vein-red: #4b5c7a;
+  --vein-green: #3e6e73;
+}
+
+/* ---------- Light mode ---------- */
+/* The same page on pale paper. Surfaces and type swap ends, "white" (hairlines and hover text) becomes
+   ink, the accent turns to steel and the pools to pastel washes. The WebGL light and the painted
+   card backs are turned negative, so black satin becomes pale silk and the pools become soft ink. */
+html[data-mode='light'] {
+  color-scheme: light;
+  --color-obsidian: #eef0f3;
+  --color-onyx: #f8f9fb;
+  --color-graphite: #e1e4e9;
+  --color-bone: #12141a;
+  --color-ash: #4b505a;
+  --color-dim: #626772;
+  --color-unlit: #5a5f69;
+  --color-gold: #3f4a5c;
+  --color-gold-deep: #283141;
+  --color-gold-light: #66728a;
+  --color-oxblood: #d3cff0;
+  --color-green-deep: #c6e0e2;
+  --color-white: #0b0d12;
+  --color-black: #ffffff;
+  --vein-red: #8d97b4;
+  --vein-green: #86aeb0;
+}
+
+html[data-mode='light'] canvas,
+html[data-mode='light'] .hero-scrim,
+html[data-mode='light'] .card-liquid {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html[data-mode='light'] .liquid-blob[class*='bg-gold'] {
+  background-color: #d8dce6;
+}
+
+/* The sketch: dark lines on white, tinted steel, then multiplied onto the panel so the paper drops out. */
+html[data-mode='light'] .sketch-layer {
+  mix-blend-mode: multiply;
+}
+html[data-mode='light'] .sketch-img {
+  filter: none;
+}
+html[data-mode='light'] .sketch-tint {
+  mix-blend-mode: screen;
+}
+
+html[data-mode='light'] .tilt-sheen {
+  mix-blend-mode: normal;
+  opacity: 0.6;
+}
+
+html[data-mode='light'] .card-shadow {
+  box-shadow: 0 40px 80px -36px rgba(20, 24, 34, 0.28);
+}
+
+/* On phones the portrait stands right on the light, so the wash stays faint behind it. */
+@media (max-width: 1023px) {
+  html[data-mode='light'] #top canvas {
+    opacity: 0.45;
   }
 }

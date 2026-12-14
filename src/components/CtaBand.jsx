@@ -1,6 +1,7 @@
 import LiquidLight from './LiquidLight.jsx'
 import Orbits from './Orbits.jsx'
 import { useInView } from '../hooks/useInView.js'
+import { useMedia } from '../hooks/useMedia.js'
 
 // Puts the accent word of the heading in the italic serif, in gold.
 function Heading({ text, accent }) {
@@ -20,6 +21,9 @@ function Heading({ text, accent }) {
 // and a footer row with the email and city.
 export default function CtaBand({ cta, email, city, paused, reducedMotion }) {
   const ref = useInView()
+  // The satin window is the visual hook on wider screens; on phones it would only push the button
+  // and email apart and run a second light, so phones get the plain poster.
+  const wide = useMedia('(min-width: 640px)')
 
   return (
     <section
@@ -33,8 +37,7 @@ export default function CtaBand({ cta, email, city, paused, reducedMotion }) {
         {/* Top row */}
         <div className="flex items-center gap-4">
           <p className="label-caps shrink-0 text-gold">
-            <span className="tabular-nums">(02)</span>
-            <span className="ml-3">Next project</span>
+            Next project
           </p>
           <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-gold/40 via-white/10 to-transparent" />
         </div>
@@ -53,7 +56,7 @@ export default function CtaBand({ cta, email, city, paused, reducedMotion }) {
                   mail app that many phones have not set up. */}
               <a
                 href="#contact"
-                className="group inline-flex min-h-13 items-center gap-3 rounded-full bg-gold py-2 pr-2 pl-7 text-sm font-medium text-obsidian shadow-[0_10px_40px_-10px_rgba(231,184,101,0.5)] transition-colors duration-500 hover:bg-bone"
+                className="group inline-flex min-h-13 items-center gap-3 rounded-full bg-gold py-2 pr-2 pl-7 text-sm font-medium text-obsidian shadow-[0_10px_40px_-10px_rgba(211,217,225,0.5)] transition-colors duration-500 hover:bg-bone"
               >
                 {cta.button}
                 <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-obsidian text-gold transition-transform duration-500 ease-glide group-hover:translate-x-1">
@@ -64,18 +67,20 @@ export default function CtaBand({ cta, email, city, paused, reducedMotion }) {
           </div>
 
           {/* Visual hook: a window onto the liquid satin */}
-          <div aria-hidden="true" className="relative aspect-[16/7] overflow-hidden rounded-[28px] border border-gold/25 bg-obsidian shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)] sm:aspect-[5/4] lg:col-span-5 lg:aspect-auto lg:min-h-[480px]">
+          {wide && (
+          <div aria-hidden="true" className="relative aspect-[16/7] overflow-hidden rounded-[28px] border border-gold/25 bg-obsidian shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)] card-shadow sm:aspect-[5/4] lg:col-span-5 lg:aspect-auto lg:min-h-[480px]">
             <LiquidLight paused={paused} reducedMotion={reducedMotion} gold={[0.55, 0.6]} />
             <div className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[130%] -translate-x-1/2 -translate-y-1/2 text-gold">
               <Orbits className="absolute inset-0 h-full w-full" rings={[0.34, 0.58, 0.82, 1]} dashed={[1]} />
               <div className="orbit-spin absolute inset-[21%]">
-                <span className="absolute top-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-[0_0_10px_rgba(231,184,101,0.9)]" />
+                <span className="absolute top-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-[0_0_10px_rgba(211,217,225,0.9)]" />
               </div>
             </div>
             <span className="pointer-events-none absolute inset-3 rounded-[20px] border border-white/10" />
             <span className="label-caps absolute top-5 left-5 text-[0.7rem] sm:top-6 sm:left-6 lg:text-[0.62rem] text-bone/80">Websites</span>
             <span className="label-caps absolute right-5 bottom-5 text-[0.7rem] sm:right-6 sm:bottom-6 lg:text-[0.62rem] text-bone/80">Web applications</span>
           </div>
+          )}
         </div>
 
         {/* Footer row */}

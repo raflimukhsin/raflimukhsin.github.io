@@ -73,12 +73,12 @@ export default function Veins({ paused = false, flow = false, className = '' }) 
         <svg viewBox={`0 0 ${WIDTH} ${height}`} preserveAspectRatio="none" className="h-full w-full overflow-visible">
           <defs>
             <linearGradient id="vein-ink" gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1="0" y1="0" x2="0" y2="2600">
-              <stop offset="0" stopColor="#e7b865" />
-              <stop offset="0.22" stopColor="#8c2a2f" />
-              <stop offset="0.45" stopColor="#2f7a5f" />
-              <stop offset="0.65" stopColor="#e7b865" />
-              <stop offset="0.85" stopColor="#8c2a2f" />
-              <stop offset="1" stopColor="#2f7a5f" />
+              <stop offset="0" style={{ stopColor: 'var(--color-gold)' }} />
+              <stop offset="0.22" style={{ stopColor: 'var(--vein-red)' }} />
+              <stop offset="0.45" style={{ stopColor: 'var(--vein-green)' }} />
+              <stop offset="0.65" style={{ stopColor: 'var(--color-gold)' }} />
+              <stop offset="0.85" style={{ stopColor: 'var(--vein-red)' }} />
+              <stop offset="1" style={{ stopColor: 'var(--vein-green)' }} />
             </linearGradient>
           </defs>
           <g fill="none" stroke="url(#vein-ink)" vectorEffect="non-scaling-stroke">
@@ -88,7 +88,7 @@ export default function Veins({ paused = false, flow = false, className = '' }) 
           </g>
           {/* Light flowing down a few strands. */}
           {flow && (
-          <g fill="none" stroke="#f6dca3" strokeLinecap="round">
+          <g fill="none" stroke="var(--color-gold-light)" strokeLinecap="round">
             {strands
               .filter((_, i) => i % 4 === 2)
               .map((d, i) => (

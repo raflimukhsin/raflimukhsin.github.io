@@ -5,6 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#000000" />
+    <!-- Picks light or dark before the first paint: the visitor's saved choice, else their system setting. -->
+    <script>
+      (function () {
+        var m = null
+        try { m = localStorage.getItem('mode') } catch (e) {}
+        if (m !== 'light' && m !== 'dark') m = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        document.documentElement.dataset.mode = m
+        if (m === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#eef0f3')
+      })()
+    </script>
     <meta name="description" content="Portfolio of M. Rafli Mukhsin, fullstack developer and Information Systems student in Yogyakarta." />
     <title>M. Rafli Mukhsin · Portfolio</title>
     <link rel="canonical" href="https://raflimukhsin.github.io/" />

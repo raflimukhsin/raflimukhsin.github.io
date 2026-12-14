@@ -1,11 +1,37 @@
 import { useEffect, useRef, useState } from 'react'
 import { startScroll, stopScroll } from '../hooks/useSmoothScroll.js'
+import { useMode } from '../hooks/useMode.js'
 
 const LINKS = [
   { href: '#work', label: 'Work', index: '01' },
   { href: '#about', label: 'About', index: '02' },
   { href: '#contact', label: 'Contact', index: '03' },
 ]
+
+// Sun in dark mode (go light), moon in light mode (go dark).
+function ModeToggle({ className = '' }) {
+  const [mode, toggle] = useMode()
+  const light = mode === 'light'
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'}
+      className={`relative z-[51] inline-flex h-11 w-11 items-center justify-center rounded-full text-bone transition-colors hover:text-gold active:scale-95 ${className}`}
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+        {light ? (
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+        ) : (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+          </>
+        )}
+      </svg>
+    </button>
+  )
+}
 
 export default function Nav({ name }) {
   const [scrolled, setScrolled] = useState(false)
@@ -69,8 +95,13 @@ export default function Nav({ name }) {
               </a>
             </li>
           ))}
+          <li>
+            <ModeToggle className="ml-1" />
+          </li>
         </ul>
 
+        <div className="flex items-center md:hidden">
+        <ModeToggle />
         <button
           ref={toggleRef}
           type="button"
@@ -83,16 +114,17 @@ export default function Nav({ name }) {
           <span aria-hidden="true" className="relative block h-3 w-6">
             <span
               className={`absolute left-0 h-px w-6 bg-bone transition-transform duration-500 ease-lux ${
-                open ? 'top-1.5 rotate-45' : 'top-0'
+                open ? 'top-1.5 rotate-45' : 'top-[2px]'
               }`}
             />
             <span
               className={`absolute left-0 h-px bg-bone transition-all duration-500 ease-lux ${
-                open ? 'top-1.5 w-6 -rotate-45' : 'top-3 w-4'
+                open ? 'top-1.5 w-6 -rotate-45' : 'top-[9px] w-6'
               }`}
             />
           </span>
         </button>
+        </div>
       </nav>
 
       <div

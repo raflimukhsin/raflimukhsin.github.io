@@ -27,6 +27,13 @@ function finishProgram(gl, { program, vs, fs }) {
   return null
 }
 
+// Slate, indigo and silver, as 0..1 RGB.
+const PALETTE = [
+  [0.05, 0.12, 0.14],
+  [0.1, 0.09, 0.22],
+  [0.7, 0.76, 0.84],
+]
+
 // The same three colours as soft blurred pools, for browsers without WebGL.
 function Fallback({ animated }) {
   return (
@@ -43,7 +50,7 @@ function Fallback({ animated }) {
  * Calls onReady once the first frame is drawn, or at once when WebGL is unavailable.
  * `gold` is where the gold pours strongest, in 0..1 of the box (x right, y up).
  */
-export default function LiquidLight({ paused = false, reducedMotion = false, onReady, gold = [0.56, 0.86], className = '' }) {
+export default function LiquidLight({ paused = false, reducedMotion = false, onReady, gold = [0.56, 0.86], palette = PALETTE, className = '' }) {
   const canvasRef = useRef(null)
   const onReadyRef = useRef(onReady)
   const stillRef = useRef(paused || reducedMotion)
@@ -53,6 +60,7 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
   // The CSS light stays underneath until the canvas has finished fading in over it.
   const [faded, setFaded] = useState(false)
   const [goldX, goldY] = gold
+  const paletteKey = palette.flat().join(',')
 
   useEffect(() => {
     onReadyRef.current = onReady
@@ -135,8 +143,12 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
     const aPos = gl.getAttribLocation(program, 'aPos')
     gl.enableVertexAttribArray(aPos)
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
-    const u = Object.fromEntries(['uRes', 'uTime', 'uPointer', 'uGold'].map((n) => [n, gl.getUniformLocation(program, n)]))
+    const u = Object.fromEntries(['uRes', 'uTime', 'uPointer', 'uGold', 'uColA', 'uColB', 'uColC'].map((n) => [n, gl.getUniformLocation(program, n)]))
     gl.uniform2f(u.uGold, goldX, goldY)
+    const cols = paletteKey.split(',').map(Number)
+    gl.uniform3f(u.uColA, cols[0], cols[1], cols[2])
+    gl.uniform3f(u.uColB, cols[3], cols[4], cols[5])
+    gl.uniform3f(u.uColC, cols[6], cols[7], cols[8])
 
     // The image is soft by design, so a reduced resolution costs nothing visible. Phones get
     // an even smaller buffer and 30 frames a second: the light moves slowly, so it still looks
@@ -260,7 +272,7 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
     }
     }
     }
-  }, [goldX, goldY])
+  }, [goldX, goldY, paletteKey])
 
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${className}`}>

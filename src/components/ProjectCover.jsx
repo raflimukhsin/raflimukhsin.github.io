@@ -11,8 +11,8 @@ function LightStudy({ index, className, showLabel }) {
       className={`relative w-full overflow-hidden bg-onyx ${className}`}
       style={{
         backgroundImage: [
-          `radial-gradient(circle at ${x}% ${y}%, rgba(231,184,101,0.55), rgba(231,184,101,0.08) 18%, transparent 42%)`,
-          `conic-gradient(from ${angle}deg at ${100 - x}% ${100 - y}%, #0e0e12, #1b1b21 25%, #0e0e12 50%, #15151a 75%, #0e0e12)`,
+          `radial-gradient(circle at ${x}% ${y}%, rgba(211,217,225,0.55), rgba(211,217,225,0.08) 18%, transparent 42%)`,
+          `conic-gradient(from ${angle}deg at ${100 - x}% ${100 - y}%, var(--color-onyx), var(--color-graphite) 25%, var(--color-onyx) 50%, var(--color-graphite) 75%, var(--color-onyx))`,
         ].join(','),
       }}
     >

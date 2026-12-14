@@ -18,10 +18,11 @@ const SWIPE = 40;
 function cardSize(width) {
   if (width < 640) {
     const w = Math.min(width - 56, 320);
-    return { w, h: Math.round(w * 1.55) };
+    return { w, h: Math.round(w * (w < 245 ? 1.9 : 1.55)) };
   }
   const w = Math.min(340, Math.max(230, (width - GAP * 3) / 3.4));
-  return { w, h: Math.round(w * 1.45) };
+  // Narrow cards wrap their text onto more lines, so they get taller.
+  return { w, h: Math.round(w * (w < 270 ? 1.9 : 1.55)) };
 }
 
 // Positions for every card in both states. Spread fans each row into a shallow arc; on phones
@@ -127,7 +128,7 @@ function ProjectIcon({ name, className = "" }) {
 // light, moving slowly on hover, with the project's icon floating in a glass circle.
 function CardBack({ icon }) {
   return (
-    <span aria-hidden="true" className="flip-side flip-back absolute inset-0 overflow-hidden rounded-[22px] border border-gold/45 bg-[linear-gradient(165deg,#17161a_0%,#0b0b0e_70%)]">
+    <span aria-hidden="true" className="flip-side flip-back absolute inset-0 overflow-hidden rounded-[22px] border border-gold/45 bg-[linear-gradient(165deg,var(--color-graphite)_0%,var(--color-onyx)_70%)]">
       <span className="absolute inset-[4.5%] rounded-[16px] border border-gold/20" />
       <span className="card-window absolute inset-x-[14%] top-[13%] bottom-[17%] overflow-hidden rounded-t-full rounded-b-[14px] border border-gold/40">
         <span className="card-liquid absolute inset-[-25%]" />
@@ -167,9 +168,10 @@ function ProjectCard({
           tabIndex={interactive ? 0 : -1}
           aria-hidden={!interactive}
           aria-haspopup="dialog"
-          className="flip-side group relative flex h-full w-full flex-col overflow-hidden rounded-[22px] border border-white/12 bg-[linear-gradient(165deg,#17161a_0%,#0b0b0e_70%)] p-[3.5%] text-left transition-colors duration-500 hover:border-white/70 focus-visible:border-white/80"
+          className="flip-side group relative flex h-full w-full flex-col overflow-hidden rounded-[22px] border border-white/12 bg-[linear-gradient(165deg,var(--color-graphite)_0%,var(--color-onyx)_70%)] p-[3.5%] text-left transition-colors duration-500 hover:border-white/70 focus-visible:border-white/80"
         >
-          <span className="relative block h-[43%] shrink-0 overflow-hidden rounded-[16px] border border-white/8">
+          {/* The screenshot takes whatever height the text leaves, so the button is never cut off. */}
+          <span className="relative block min-h-[30%] flex-1 basis-0 overflow-hidden rounded-[16px] border border-white/8">
             <ProjectCover
               project={project}
               index={index}
@@ -178,7 +180,7 @@ function ProjectCard({
               className="absolute inset-0 h-full object-cover object-top brightness-[0.85] transition-[filter,transform] duration-1000 ease-glide group-hover:scale-[1.04] group-hover:brightness-100 group-focus-visible:brightness-100"
             />
             {/* Screenshot dissolves into the card body instead of ending on a hard edge. */}
-            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#111114] to-transparent" />
+            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-graphite to-transparent" />
             <span className="absolute top-3 left-3 grid h-10 w-10 place-items-center rounded-full border border-gold/45 bg-obsidian/80 text-gold">
               <ProjectIcon name={project.icon} className="h-5 w-5" />
             </span>
@@ -187,7 +189,7 @@ function ProjectCard({
             </span>
           </span>
 
-          <span className="relative flex flex-1 flex-col px-[5%] pt-4 pb-[4%]">
+          <span className="relative flex shrink-0 flex-col px-[5%] pt-4 pb-[4%]">
             {meta.length > 0 && <span className="label-caps text-gold">{meta.join(' · ')}</span>}
             <span className="mt-2 block text-[clamp(1.45rem,2.3vw,2rem)] leading-[1.1] font-extralight tracking-[-0.02em] text-balance text-bone">
               {isFilled(project.shortTitle) ? project.shortTitle : project.title}
@@ -198,7 +200,7 @@ function ProjectCard({
                 <span key={t}>{t}</span>
               ))}
             </span>
-            <span className="mt-auto pt-4">
+            <span className="pt-5">
               <span className="inline-flex min-h-10 items-center gap-2 rounded-full border border-bone/40 px-5 text-sm text-bone transition-colors duration-500 group-hover:border-white/70 group-hover:text-white">
                 View project <span aria-hidden="true">→</span>
               </span>
@@ -238,6 +240,24 @@ export default function Works({ projects, paused = false, reducedMotion = false 
     );
     ro.observe(el);
     return () => ro.disconnect();
+  }, []);
+
+  // On wide screens there is room for all the cards, so the deck deals itself once the section
+  // comes into view and the projects are on show without a click. It does this only once: after
+  // that the button is in charge, so a reader who stacks the cards back keeps them stacked.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || !window.matchMedia("(min-width: 1024px)").matches) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        setSpread(true);
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   const layout = width

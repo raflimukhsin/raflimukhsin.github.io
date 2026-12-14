@@ -99,7 +99,7 @@ export default function About({ profile, paused = false, reducedMotion = false }
         ]}
       />
       <div className="relative mx-auto max-w-[1280px]">
-        <SectionHead index="03" label="About" id="about-title" title={null} className="mb-14 md:mb-20" />
+        <SectionHead index="02" label="About" id="about-title" title={null} className="mb-14 md:mb-20" />
 
         <div className="grid items-start gap-16 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
@@ -118,7 +118,7 @@ export default function About({ profile, paused = false, reducedMotion = false }
               <div aria-hidden="true" className="pointer-events-none absolute top-[42%] left-1/2 -z-10 aspect-square w-[175%] -translate-x-1/2 -translate-y-1/2">
                 <Orbits className="absolute inset-0 h-full w-full text-gold opacity-70" rings={[0.6, 0.8, 1]} dashed={[2]} />
                 <div className="orbit-spin absolute inset-[10%]">
-                  <span className="absolute top-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-[0_0_10px_rgba(231,184,101,0.9)]" />
+                  <span className="absolute top-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-[0_0_10px_rgba(211,217,225,0.9)]" />
                 </div>
               </div>
               <ProfileCard profile={profile} />

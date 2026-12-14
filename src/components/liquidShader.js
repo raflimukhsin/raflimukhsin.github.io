@@ -12,6 +12,10 @@ uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uPointer;
 uniform vec2 uGold;
+// The three colours of light: A pools low, B on the right, C (the brightest) where uGold says.
+uniform vec3 uColA;
+uniform vec3 uColB;
+uniform vec3 uColC;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -59,9 +63,9 @@ void main() {
   vec2 r = vec2(fbm(p + 3.0 * q + vec2(1.7, 9.2) + t * 0.7), fbm(p + 3.0 * q + vec2(8.3, 2.8) - t * 0.6));
   vec2 w = uv + (r - 0.5) * 0.22 + uPointer * 0.03;
 
-  vec3 green = vec3(0.071, 0.220, 0.173);
-  vec3 oxblood = vec3(0.353, 0.078, 0.094);
-  vec3 gold = vec3(0.906, 0.722, 0.396);
+  vec3 green = uColA;
+  vec3 oxblood = uColB;
+  vec3 gold = uColC;
 
   float drift = sin(t * 3.0);
   // On a tall phone screen the pools are measured in square units and moved to the corners,
@@ -70,9 +74,9 @@ void main() {
   vec2 k = mix(vec2(1.0), vec2(aspect, 1.0), port);
   vec2 wk = w * k;
   vec3 col = vec3(0.0);
-  col += green * mix(1.75, 1.05, port) * pool(wk, mix(vec2(0.46, 0.26), vec2(0.12, 0.3), port) * k + vec2(0.0, 0.03 * drift), mix(vec2(0.22, 0.26), vec2(0.3, 0.2), port));
-  col += oxblood * 1.35 * pool(wk, mix(vec2(0.86, 0.42), vec2(0.96, 0.6), port) * k - vec2(0.0, 0.03 * drift), mix(vec2(0.24, 0.42), vec2(0.28, 0.22), port));
-  col += gold * mix(0.72, 0.42, port) * pool(wk, (uGold + vec2(0.02 * drift, 0.0)) * k, mix(vec2(0.26, 0.3), vec2(0.3, 0.18), port));
+  col += green * mix(1.75, 1.6, port) * pool(wk, mix(vec2(0.46, 0.26), vec2(0.12, 0.3), port) * k + vec2(0.0, 0.03 * drift), mix(vec2(0.22, 0.26), vec2(0.3, 0.2), port));
+  col += oxblood * mix(1.35, 1.9, port) * pool(wk, mix(vec2(0.86, 0.42), vec2(0.96, 0.6), port) * k - vec2(0.0, 0.03 * drift), mix(vec2(0.24, 0.42), vec2(0.28, 0.22), port));
+  col += gold * mix(0.72, 0.55, port) * pool(wk, (uGold + vec2(0.02 * drift, 0.0)) * k, mix(vec2(0.26, 0.3), vec2(0.3, 0.18), port));
   // A faint lit crest where the warp folds, so the light reads as liquid rather than fog.
   float fold = fbm(p * 1.7 + 4.0 * r);
   col += gold * smoothstep(0.62, 0.8, fold) * 0.18 * pool(wk, uGold * k, vec2(0.4, 0.45));
@@ -89,9 +93,8 @@ void main() {
   float spec = pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), 14.0);
   col = col * shade + spec * (min(col, vec3(0.3)) * 1.9 + vec3(0.09, 0.085, 0.08));
 
-  // On phones the black-and-white portrait sits right on the light, so the colour is calmer there:
-  // partly desaturated and dimmer.
-  col = mix(col, vec3(dot(col, vec3(0.3, 0.55, 0.15))), 0.4 * port) * mix(1.0, 0.62, port);
+  // On phones the portrait sits right on the light, so the colour is a little calmer there.
+  col = mix(col, vec3(dot(col, vec3(0.3, 0.55, 0.15))), 0.15 * port) * mix(1.0, 0.9, port);
 
   // The far left stays black for the portrait, the bottom fades into the page.
   col *= smoothstep(0.0, aspect < 1.0 ? 0.06 : 0.32, uv.x) * smoothstep(0.0, 0.18, uv.y);

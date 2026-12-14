@@ -18,12 +18,12 @@ function Face({ back = false, hidden = false, caption, page, children }) {
   return (
     <div
       aria-hidden={hidden || undefined}
-      className={`flip-side absolute inset-0 flex flex-col overflow-hidden rounded-[26px] border border-gold/30 bg-[linear-gradient(165deg,#17161a_0%,#0b0b0e_70%)] p-[7%] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] ${back ? 'flip-back' : ''}`}
+      className={`flip-side absolute inset-0 flex flex-col overflow-hidden rounded-[26px] border border-gold/30 bg-[linear-gradient(165deg,var(--color-graphite)_0%,var(--color-onyx)_70%)] p-[7%] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] card-shadow ${back ? 'flip-back' : ''}`}
     >
       <span aria-hidden="true" className="pointer-events-none absolute inset-[3%] rounded-[20px] border border-white/8" />
       <div className="relative min-h-0 flex-1 overflow-hidden rounded-t-full rounded-b-[16px] border border-gold/35 bg-obsidian">
         {children}
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(circle_at_30%_12%,rgba(255,250,235,0.16),transparent_35%)]" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(circle_at_30%_12%,rgba(240,244,250,0.16),transparent_35%)]" />
       </div>
       <div className="relative flex items-baseline justify-between gap-4 pt-[6%]">
         {caption}
@@ -39,20 +39,20 @@ function Face({ back = false, hidden = false, caption, page, children }) {
 function CoverFace({ cover, name, hidden }) {
   const [missing, setMissing] = useState(false)
   return (
-    <Face hidden={hidden} caption={<span className="label-caps text-[0.75rem] lg:text-[0.68rem] text-gold">{name}</span>} page="1 / 2">
+    <Face hidden={hidden} caption={<span className="label-caps text-[0.75rem] lg:text-[0.68rem] text-gold">{name}</span>} page="">
       {missing ? (
         <div className="absolute inset-0 grid place-items-center">
           <span className="font-serif text-8xl text-gold italic">{initials(name)}</span>
         </div>
       ) : (
-        <div role="img" aria-label={cover.alt} className="absolute inset-0 isolate mix-blend-screen">
+        <div role="img" aria-label={cover.alt} className="sketch-layer absolute inset-0 isolate mix-blend-screen">
           <img
             src={cover.image}
             alt=""
             onError={() => setMissing(true)}
-            className="h-full w-full scale-[1.15] object-cover object-[48%_52%] invert transition-transform duration-1000 ease-glide group-hover:scale-[1.2]"
+            className="h-full w-full scale-[1.15] object-cover object-[48%_52%] invert sketch-img transition-transform duration-1000 ease-glide group-hover:scale-[1.2]"
           />
-          <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(160deg,#f6dca3_0%,#e7b865_45%,#b8873a_100%)] mix-blend-multiply" />
+          <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(160deg,var(--color-gold-light)_0%,var(--color-gold)_45%,var(--color-gold-deep)_100%)] mix-blend-multiply sketch-tint" />
         </div>
       )}
     </Face>
@@ -83,35 +83,17 @@ function PhotoFace({ profile, back = true, hidden = false }) {
   )
 }
 
-// Opens on the drawing and turns over to the photo.
+// Shows the drawing; the photo stands in only when there is no drawing.
 export default function ProfileCard({ profile }) {
-  const [flipped, setFlipped] = useState(false)
   const cover = profile.cover && isFilled(profile.cover.image) ? profile.cover : null
 
   return (
-    <div className="mx-auto w-full max-w-[360px]">
-      {/* Clicking the card is a mouse shortcut; the button below is the accessible control. */}
-      <div onClick={() => setFlipped((v) => !v)} className="cursor-pointer">
-        <TiltCard radius="rounded-[26px]" className={`aspect-[380/540] ${flipped ? 'is-flipped' : ''}`} faceClassName="group">
-          <div className="flip-inner relative h-full">
-            {cover ? <CoverFace cover={cover} name={profile.name} hidden={flipped} /> : <PhotoFace profile={profile} back={false} />}
-            {cover && <PhotoFace profile={profile} hidden={!flipped} />}
-          </div>
-        </TiltCard>
-      </div>
-
-      {cover && (
-        <div className="mt-8 flex justify-center lg:justify-start">
-          <button
-            type="button"
-            aria-pressed={flipped}
-            onClick={() => setFlipped((v) => !v)}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-bone/40 px-7 text-sm font-medium text-bone transition-colors duration-500 hover:border-white/70 hover:text-white"
-          >
-            {flipped ? 'Show the drawing' : 'Reveal my photo'} <span aria-hidden="true">↻</span>
-          </button>
+    <div className="mx-auto w-full max-w-[230px] sm:max-w-[260px] lg:max-w-[290px]">
+      <TiltCard radius="rounded-[26px]" className="aspect-[380/540]" faceClassName="group">
+        <div className="relative h-full">
+          {cover ? <CoverFace cover={cover} name={profile.name} /> : <PhotoFace profile={profile} back={false} />}
         </div>
-      )}
+      </TiltCard>
     </div>
   )
 }

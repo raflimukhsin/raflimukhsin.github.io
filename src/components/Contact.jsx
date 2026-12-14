@@ -54,7 +54,7 @@ export default function Contact({ profile }) {
   return (
     <section id="contact" aria-labelledby="contact-title" className="relative px-5 pt-24 pb-24 sm:px-8 md:pt-32 md:pb-40 lg:px-20">
       <div className="relative mx-auto max-w-[1280px]">
-        <SectionHead index="04" label="Contact" id="contact-title" title="Let’s talk" className="mb-12 md:mb-16" />
+        <SectionHead index="03" label="Contact" id="contact-title" title="Let’s talk" className="mb-12 md:mb-16" />
 
         <div ref={ref} className="grid gap-14 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6">
