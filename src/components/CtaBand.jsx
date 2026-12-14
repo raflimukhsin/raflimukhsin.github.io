@@ -1,4 +1,3 @@
-import EmailAction from './EmailAction.jsx'
 import LiquidLight from './LiquidLight.jsx'
 import Orbits from './Orbits.jsx'
 import { useInView } from '../hooks/useInView.js'
@@ -50,15 +49,17 @@ export default function CtaBand({ cta, email, city, paused, reducedMotion }) {
             </h2>
             <p className="mt-8 max-w-[34ch] text-base leading-relaxed text-ash md:mt-10 md:text-lg">{cta.body}</p>
             <div className="mt-10">
-              <EmailAction
-                email={email}
+              {/* Goes to the Contact section, where every channel is listed, rather than straight to a
+                  mail app that many phones have not set up. */}
+              <a
+                href="#contact"
                 className="group inline-flex min-h-13 items-center gap-3 rounded-full bg-gold py-2 pr-2 pl-7 text-sm font-medium text-obsidian shadow-[0_10px_40px_-10px_rgba(231,184,101,0.5)] transition-colors duration-500 hover:bg-bone"
               >
                 {cta.button}
                 <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-obsidian text-gold transition-transform duration-500 ease-glide group-hover:translate-x-1">
                   →
                 </span>
-              </EmailAction>
+              </a>
             </div>
           </div>
 
