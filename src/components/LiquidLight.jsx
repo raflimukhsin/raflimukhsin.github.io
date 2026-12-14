@@ -31,9 +31,9 @@ function finishProgram(gl, { program, vs, fs }) {
 function Fallback({ animated }) {
   return (
     <div className={`liquid-fallback absolute inset-0 overflow-hidden ${animated ? 'is-animated' : ''}`}>
-      <span className="liquid-blob bg-gold/40" style={{ left: '38%', top: '-12%', width: '36vw', height: '30vw' }} />
-      <span className="liquid-blob bg-oxblood" style={{ left: '72%', top: '25%', width: '34vw', height: '40vw' }} />
-      <span className="liquid-blob bg-green-deep" style={{ left: '30%', top: '50%', width: '32vw', height: '28vw' }} />
+      <span className="liquid-blob bg-gold/40" style={{ left: '22%', top: '-10%', width: '70%', height: '42%' }} />
+      <span className="liquid-blob bg-oxblood" style={{ left: '55%', top: '28%', width: '60%', height: '45%' }} />
+      <span className="liquid-blob bg-green-deep" style={{ left: '-8%', top: '55%', width: '60%', height: '40%' }} />
     </div>
   )
 }
@@ -49,6 +49,9 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
   const stillRef = useRef(paused || reducedMotion)
   const wakeRef = useRef(null)
   const [failed, setFailed] = useState(false)
+  const [live, setLive] = useState(false)
+  // The CSS light stays underneath until the canvas has finished fading in over it.
+  const [faded, setFaded] = useState(false)
   const [goldX, goldY] = gold
 
   useEffect(() => {
@@ -56,11 +59,39 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
   }, [onReady])
 
   useEffect(() => {
+    if (!live) return
+    const t = setTimeout(() => setFaded(true), 1700)
+    return () => clearTimeout(t)
+  }, [live])
+
+  useEffect(() => {
     stillRef.current = paused || reducedMotion
     wakeRef.current?.()
   }, [paused, reducedMotion])
 
   useEffect(() => {
+    // Phones show the soft CSS version of the light first and set up WebGL only once the page
+    // has settled, a few seconds after load: building the shader is the heaviest single job on
+    // the page, and this way it never holds up loading. The canvas fades in over the CSS light.
+    const coarse = window.matchMedia('(pointer: coarse)').matches
+    if (!coarse) return init()
+    onReadyRef.current?.()
+    let later = null
+    let startTimer = 0
+    const go = () => {
+      startTimer = setTimeout(() => {
+        later = init()
+      }, 2500)
+    }
+    if (document.readyState === 'complete') go()
+    else window.addEventListener('load', go, { once: true })
+    return () => {
+      clearTimeout(startTimer)
+      window.removeEventListener('load', go)
+      later?.()
+    }
+
+    function init() {
     const canvas = canvasRef.current
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' })
     if (!gl) {
@@ -132,11 +163,20 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
     let visible = true
     let first = true
 
+    // On phones the light holds still while the page is being scrolled, so it never competes
+    // with scrolling or the card animations, and eases back into motion afterwards.
+    let scrolling = false
+    let scrollTimer = 0
+    const held = () => coarse && scrolling
+    let speed = coarse ? 0 : 1
+
     const draw = (now) => {
       const dt = Math.min(now - last, 100)
       last = now
       if (!stillRef.current) {
-        clock += dt / 1000
+        // After being held, the flow eases back up to full speed over about 1.5 s.
+        speed = held() ? 0 : Math.min(1, speed + dt / 1500)
+        clock += (dt / 1000) * speed * speed
         pointer.x += (pointer.tx - pointer.x) * 0.03
         pointer.y += (pointer.ty - pointer.y) * 0.03
       }
@@ -146,6 +186,7 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       if (first) {
         first = false
+        setLive(true)
         onReadyRef.current?.()
       }
     }
@@ -155,7 +196,7 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
         lastDraw = now
         draw(now)
       }
-      raf = visible && !document.hidden && !stillRef.current ? requestAnimationFrame(loop) : 0
+      raf = visible && !document.hidden && !stillRef.current && !held() ? requestAnimationFrame(loop) : 0
     }
     const wake = () => {
       if (!raf && visible && !document.hidden) {
@@ -178,7 +219,7 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
     const onMove = (e) => {
       pointer.tx = e.clientX / window.innerWidth - 0.5
       pointer.ty = 0.5 - e.clientY / window.innerHeight
-      wake()
+      if (!held()) wake()
     }
     const onVisibility = () => wake()
     const onLost = (e) => {
@@ -187,6 +228,16 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
       raf = 0
       setFailed(true)
     }
+    const onScroll = () => {
+      scrolling = true
+      speed = 0
+      clearTimeout(scrollTimer)
+      scrollTimer = setTimeout(() => {
+        scrolling = false
+        wake()
+      }, 250)
+    }
+    if (coarse) window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('pointermove', onMove, { passive: true })
     document.addEventListener('visibilitychange', onVisibility)
     canvas.addEventListener('webglcontextlost', onLost)
@@ -200,20 +251,26 @@ export default function LiquidLight({ paused = false, reducedMotion = false, onR
       io.disconnect()
       ro.disconnect()
       window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('scroll', onScroll)
+      clearTimeout(scrollTimer)
       document.removeEventListener('visibilitychange', onVisibility)
       canvas.removeEventListener('webglcontextlost', onLost)
       gl.deleteBuffer(buf)
       gl.deleteProgram(program)
     }
     }
+    }
   }, [goldX, goldY])
 
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${className}`}>
-      {failed ? (
-        <Fallback animated={!paused && !reducedMotion} />
-      ) : (
-        <canvas ref={canvasRef} className="h-full w-full" />
+      {/* The CSS light stands in until the first WebGL frame, and for good if WebGL fails. */}
+      {(failed || !faded) && <Fallback animated={failed && !paused && !reducedMotion} />}
+      {!failed && (
+        <canvas
+          ref={canvasRef}
+          className={`absolute inset-0 h-full w-full transition-opacity duration-[1500ms] ${live ? 'opacity-100' : 'opacity-0'}`}
+        />
       )}
     </div>
   )
