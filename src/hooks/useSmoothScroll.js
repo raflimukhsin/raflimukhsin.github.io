@@ -5,6 +5,8 @@ import 'lenis/dist/lenis.css'
 // One Lenis instance for the whole page. Module-level so dialogs and menus can pause it
 // without threading a ref through every component.
 let lenis = null
+// Phones scroll natively, so there the frame loop runs only while an anchor link is gliding.
+let runLoop = null
 
 function focusTarget(target) {
   if (!target.matches('a, button, input, textarea, select, [tabindex]')) {
@@ -22,6 +24,7 @@ export function scrollToHash(hash) {
   if (!target) return
   if (lenis) {
     // The CSS scroll-margin-top on [id] already clears the fixed nav; Lenis honours it.
+    runLoop?.()
     lenis.scrollTo(target, { duration: 1.6 })
   } else {
     target.scrollIntoView({ block: 'start' })
@@ -54,17 +57,27 @@ export function useSmoothScroll(enabled) {
 
     if (!enabled) return () => document.removeEventListener('click', onClick)
 
-    lenis = new Lenis({ lerp: 0.08, smoothWheel: true })
-    let raf = requestAnimationFrame(function loop(time) {
+    const coarse = window.matchMedia('(pointer: coarse)').matches
+    lenis = new Lenis({ lerp: 0.08, smoothWheel: !coarse })
+    let raf = 0
+    const loop = (time) => {
       lenis.raf(time)
+      raf = !coarse || lenis.isScrolling === 'smooth' ? requestAnimationFrame(loop) : 0
+    }
+    runLoop = () => {
+      if (raf) return
+      // Brings Lenis's clock up to now, so the glide does not start with one big jump.
+      lenis.raf(performance.now())
       raf = requestAnimationFrame(loop)
-    })
+    }
+    if (!coarse) runLoop()
 
     return () => {
       document.removeEventListener('click', onClick)
       cancelAnimationFrame(raf)
       lenis.destroy()
       lenis = null
+      runLoop = null
     }
   }, [enabled])
 }

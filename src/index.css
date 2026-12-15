@@ -250,21 +250,34 @@
   transition: background-position 0s;
 }
 
-.tilt:hover .tilt-face,
-.tilt:focus-within .tilt-face {
-  transform: translate3d(-6px, -6px, 0);
+@media (hover: hover) {
+  .tilt:hover .tilt-face,
+  .tilt:focus-within .tilt-face {
+    transform: translate3d(-6px, -6px, 0);
+  }
+
+  .tilt:hover .tilt-ghost,
+  .tilt:focus-within .tilt-ghost {
+    border-color: rgba(211, 217, 225, 0.9);
+    transform: translate3d(12px, 12px, 0);
+  }
+
+  .tilt:hover .tilt-sheen,
+  .tilt:focus-within .tilt-sheen {
+    background-position: -20% 0;
+    transition: background-position 1.1s var(--ease-lux);
+  }
 }
 
-.tilt:hover .tilt-ghost,
-.tilt:focus-within .tilt-ghost {
-  border-color: rgba(211, 217, 225, 0.9);
-  transform: translate3d(12px, 12px, 0);
-}
+/* Touch screens never hover, so the sheen would only cost a blended layer on every frame. */
+@media (hover: none) {
+  .tilt-sheen {
+    display: none;
+  }
 
-.tilt:hover .tilt-sheen,
-.tilt:focus-within .tilt-sheen {
-  background-position: -20% 0;
-  transition: background-position 1.1s var(--ease-lux);
+  .card-shot {
+    filter: none;
+  }
 }
 
 /* Flip card (profile): front is identity, back is skills. */
@@ -596,4 +609,50 @@ html[data-mode='light'] .card-shadow {
   html[data-mode='light'] #top canvas {
     opacity: 0.45;
   }
+}
+
+/* ---------- Phones: the pools as still gradients ---------- */
+/* A 90px blur that drifts and scales is redone by the phone's GPU on every frame, under whatever
+   else is moving. A soft gradient looks the same and is drawn once. */
+@media (pointer: coarse) {
+  .liquid-blob {
+    --pool: var(--color-green-deep);
+    filter: none;
+    will-change: auto;
+    transform: scale(2);
+    opacity: 0.8;
+    background: radial-gradient(
+      closest-side,
+      var(--pool),
+      color-mix(in srgb, var(--pool) 78%, transparent) 30%,
+      color-mix(in srgb, var(--pool) 32%, transparent) 60%,
+      color-mix(in srgb, var(--pool) 8%, transparent) 84%,
+      transparent
+    );
+  }
+
+  .liquid-blob.bg-oxblood {
+    --pool: var(--color-oxblood);
+  }
+
+  .liquid-blob[class*='bg-gold'] {
+    --pool: color-mix(in srgb, var(--color-gold) 32%, transparent);
+  }
+
+  html[data-mode='light'] .liquid-blob[class*='bg-gold'] {
+    --pool: #d8dce6;
+    background-color: transparent;
+  }
+
+  .liquid-fallback.is-animated .liquid-blob,
+  .liquid-horizon.is-animated .liquid-blob {
+    animation: none;
+  }
+}
+
+/* Turned negative, the hero's black becomes pure white. A touch darker, it meets the paper below
+   without a seam. */
+html[data-mode='light'] #top canvas,
+html[data-mode='light'] #top .hero-scrim {
+  filter: invert(1) hue-rotate(180deg) brightness(0.943);
 }

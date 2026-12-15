@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import SectionHead from "./SectionHead.jsx";
 import Ambient from "./Ambient.jsx";
 import Orbits from "./Orbits.jsx";
@@ -14,6 +14,8 @@ const PHONE = 640;
 const PHONE_DECK_SCALE = 0.72;
 const PHONE_GAP = 14;
 const SWIPE = 40;
+// A quick flick turns the page even when it is shorter than SWIPE (px per ms).
+const FLICK = 0.35;
 
 function cardSize(width) {
   if (width < 640) {
@@ -59,7 +61,8 @@ function computeLayout(n, width, spread, peek, active) {
       h,
       height: h + 10,
       items: Array.from({ length: n }, (_, i) => ({
-        x: x + (i - active) * (w + PHONE_GAP),
+        // Fixed places in a row; the track they sit on slides to bring one to the middle.
+        x: x + i * (w + PHONE_GAP),
         y: 0,
         rot: 0,
         s: i === active ? 1 : 0.92,
@@ -142,7 +145,7 @@ function CardBack({ icon }) {
   );
 }
 
-function ProjectCard({
+const ProjectCard = memo(function ProjectCard({
   project,
   index,
   interactive,
@@ -164,7 +167,7 @@ function ProjectCard({
       >
         <button
           type="button"
-          onClick={interactive ? onOpen : undefined}
+          onClick={interactive ? () => onOpen(index) : undefined}
           tabIndex={interactive ? 0 : -1}
           aria-hidden={!interactive}
           aria-haspopup="dialog"
@@ -177,7 +180,7 @@ function ProjectCard({
               index={index}
               showLabel={false}
               eager
-              className="absolute inset-0 h-full object-cover object-top brightness-[0.85] transition-[filter,transform] duration-1000 ease-glide group-hover:scale-[1.04] group-hover:brightness-100 group-focus-visible:brightness-100"
+              className="card-shot absolute inset-0 h-full object-cover object-top brightness-[0.85] transition-[filter,transform] duration-1000 ease-glide group-hover:scale-[1.04] group-hover:brightness-100 group-focus-visible:brightness-100"
             />
             {/* Screenshot dissolves into the card body instead of ending on a hard edge. */}
             <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-graphite to-transparent" />
@@ -211,7 +214,7 @@ function ProjectCard({
       </div>
     </TiltCard>
   );
-}
+});
 
 export default function Works({ projects, paused = false, reducedMotion = false }) {
   const containerRef = useRef(null);
@@ -222,7 +225,8 @@ export default function Works({ projects, paused = false, reducedMotion = false 
   const [openIndex, setOpenIndex] = useState(null);
   const [active, setActive] = useState(0);
   const [touch, setTouch] = useState(false);
-  const swipeRef = useRef({ x: 0, y: 0, moved: false });
+  const trackRef = useRef(null);
+  const swipeRef = useRef({ id: null, x: 0, y: 0, t: 0, dx: 0, dragging: false, moved: false });
 
   useEffect(() => {
     const mq = window.matchMedia("(hover: none)");
@@ -266,18 +270,45 @@ export default function Works({ projects, paused = false, reducedMotion = false 
   const carousel = spread && width > 0 && width < PHONE;
   const go = (i) => setActive(Math.max(0, Math.min(projects.length - 1, i)));
 
-  // Horizontal swipes move the carousel; vertical drags stay page scrolls (touch-action: pan-y).
+  const trackX = (i) => (carousel ? -i * (layout.w + PHONE_GAP) : 0);
+
+  // The row follows the finger. Each move writes one transform straight to the track, so React
+  // renders only once, on release. Vertical drags stay page scrolls (touch-action: pan-y).
   const onPointerDown = (e) => {
-    swipeRef.current = { x: e.clientX, y: e.clientY, moved: false };
+    if (!carousel || !e.isPrimary) return;
+    swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, dragging: false, moved: false };
   };
-  const onPointerUp = (e) => {
-    if (!carousel) return;
-    const dx = e.clientX - swipeRef.current.x;
-    const dy = e.clientY - swipeRef.current.y;
-    if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy)) {
-      swipeRef.current.moved = true;
-      go(active + (dx < 0 ? 1 : -1));
+  const onPointerMove = (e) => {
+    const s = swipeRef.current;
+    if (!carousel || s.id !== e.pointerId) return;
+    const dx = e.clientX - s.x;
+    if (!s.dragging) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - s.y)) return;
+      s.dragging = true;
+      s.moved = true;
+      trackRef.current.style.transition = "none";
     }
+    s.dx = dx;
+    // Past the first or last card the row gives only a little.
+    const atEnd = (active === 0 && dx > 0) || (active === projects.length - 1 && dx < 0);
+    trackRef.current.style.transform = `translate3d(${trackX(active) + (atEnd ? dx * 0.25 : dx)}px, 0, 0)`;
+  };
+  const endSwipe = (e) => {
+    const s = swipeRef.current;
+    if (s.id !== e.pointerId) return;
+    s.id = null;
+    if (!s.dragging) return;
+    s.dragging = false;
+    const speed = Math.abs(s.dx) / Math.max(1, e.timeStamp - s.t);
+    const turn = e.type !== "pointercancel" && (Math.abs(s.dx) > SWIPE || speed > FLICK);
+    const next = turn ? Math.max(0, Math.min(projects.length - 1, active + (s.dx < 0 ? 1 : -1))) : active;
+    trackRef.current.style.transition = "";
+    trackRef.current.style.transform = `translate3d(${trackX(next)}px, 0, 0)`;
+    setActive(next);
+    // The click that can follow a drag is swallowed below; later clicks are real ones.
+    setTimeout(() => {
+      s.moved = false;
+    }, 60);
   };
 
   return (
@@ -328,10 +359,20 @@ export default function Works({ projects, paused = false, reducedMotion = false 
               className={`relative sm:transition-[height] sm:duration-[1100ms] sm:ease-glide ${carousel ? "touch-pan-y" : ""}`}
               style={{ height: layout ? layout.height : 480 }}
               onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(true)}
-              onPointerLeave={() => setPeek(false)}
+              onPointerLeave={(e) => {
+                setPeek(false);
+                endSwipe(e);
+              }}
               onPointerDown={onPointerDown}
-              onPointerUp={onPointerUp}
+              onPointerMove={onPointerMove}
+              onPointerUp={endSwipe}
+              onPointerCancel={endSwipe}
             >
+              <div
+                ref={trackRef}
+                className="absolute inset-0 transition-transform duration-[480ms] ease-lux"
+                style={{ transform: `translate3d(${layout ? trackX(active) : 0}px, 0, 0)` }}
+              >
               {layout &&
                 projects.map((project, i) => {
                   const p = layout.items[i];
@@ -346,11 +387,10 @@ export default function Works({ projects, paused = false, reducedMotion = false 
                         if (swipeRef.current.moved || i !== active) {
                           e.preventDefault();
                           e.stopPropagation();
-                          swipeRef.current.moved = false;
-                          if (i !== active) go(i);
+                          if (!swipeRef.current.moved) go(i);
                         }
                       }}
-                      onFocus={carousel ? () => go(i) : undefined}
+                      onFocus={carousel ? (e) => e.target.matches(":focus-visible") && go(i) : undefined}
                       className={`absolute top-0 left-0 transition-transform duration-[1100ms] ease-glide ${
                         spread ? "" : "cursor-pointer"
                       }`}
@@ -362,7 +402,7 @@ export default function Works({ projects, paused = false, reducedMotion = false 
                         transform: `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.rot}deg) scale(${p.s})`,
                         // Carousel moves are immediate; dealing and stacking ripple card by card.
                         transitionDelay: carousel ? "0ms" : `${(spread ? i : projects.length - 1 - i) * 70}ms`,
-                        transitionDuration: carousel ? "600ms" : undefined,
+                        transitionDuration: carousel ? "480ms" : undefined,
                       }}
                     >
                       <ProjectCard
@@ -373,11 +413,12 @@ export default function Works({ projects, paused = false, reducedMotion = false 
                         flipDelay={
                           spread ? 380 + i * 90 : (projects.length - 1 - i) * 40
                         }
-                        onOpen={() => setOpenIndex(i)}
+                        onOpen={setOpenIndex}
                       />
                     </div>
                   );
                 })}
+              </div>
             </div>
 
             <div className="mt-10 flex flex-col items-center gap-3 text-center">
@@ -392,17 +433,25 @@ export default function Works({ projects, paused = false, reducedMotion = false 
                   >
                     <span aria-hidden="true">←</span>
                   </button>
-                  <div className="flex items-center gap-2" aria-live="polite">
+                  <div className="relative flex items-center" aria-live="polite">
                     <span className="sr-only">
                       Project {active + 1} of {projects.length}
                     </span>
-                    {projects.map((p, i) => (
+                    {projects.map((p) => (
                       <span
                         key={p.id}
                         aria-hidden="true"
-                        className={`h-1.5 rounded-full transition-all duration-500 ${i === active ? "w-6 bg-gold" : "w-1.5 bg-white/30"}`}
-                      />
+                        className="grid h-1.5 w-7 place-items-center"
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
+                      </span>
                     ))}
+                    {/* One pill slides over the dots, so nothing changes size while the cards move. */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 left-0.5 h-1.5 w-6 rounded-full bg-gold transition-transform duration-[480ms] ease-lux"
+                      style={{ transform: `translate3d(${active * 28}px, 0, 0)` }}
+                    />
                   </div>
                   <button
                     type="button"
